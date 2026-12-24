@@ -1,0 +1,6 @@
+{
+  "name": "IFR Deck",
+  "description": "Offline-first instrument ground school study app with FAA-style practice tests, spaced-repetition flashcards, embedded avionics diagrams, and readiness tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

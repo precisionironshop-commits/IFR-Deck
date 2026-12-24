@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">IFR Deck</string>
+    <string name="nav_brief">Brief</string>
+    <string name="nav_tests">Tests</string>
+    <string name="nav_cards">Cards</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_offline">Offline</string>
+    <string name="offline_ready_badge">Offline Ready</string>
+    <string name="offline_mode_title">Strict Offline Mode</string>
+    <string name="offline_mode_subtitle">All study packs, diagrams, and progress stay 100% local on device.</string>
+    <string name="hero_kicker">INSTRUMENT GROUND SCHOOL</string>
+    <string name="hero_title">Ready for IMC</string>
+    <string name="hero_subtitle">Practice FAA-style questions, spaced-repetition flashcards, and avionics diagrams offline.</string>
+</resources>
