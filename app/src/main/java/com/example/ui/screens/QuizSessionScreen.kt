@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Timer
@@ -69,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.seed.IfrCategory
 import com.example.ui.ActiveQuizState
 import com.example.ui.components.AviationDiagramCard
+import com.example.ui.components.NoteEditorDialog
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.IfrTheme
 import com.example.ui.theme.MonoCodeStyle
@@ -81,6 +83,7 @@ fun QuizSessionScreen(
     onSelectAnswer: (questionId: String, optionIndex: Int) -> Unit,
     onToggleFlag: (questionId: String) -> Unit,
     onToggleBookmark: (questionId: String) -> Unit,
+    onSaveNote: (questionId: String, note: String) -> Unit,
     onGoToQuestion: (Int) -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -95,8 +98,18 @@ fun QuizSessionScreen(
     var showExitDialog by remember { mutableStateOf(false) }
     var showNavigatorSheet by remember { mutableStateOf(false) }
     var showSubmitConfirm by remember { mutableStateOf(false) }
+    var showNoteDialog by remember { mutableStateOf(false) }
 
     BackHandler { showExitDialog = true }
+
+    if (showNoteDialog) {
+        NoteEditorDialog(
+            title = "Note · ${question.acsCode.ifBlank { question.faaReference }}",
+            initialNote = question.userNote,
+            onSave = { onSaveNote(question.id, it) },
+            onDismiss = { showNoteDialog = false },
+        )
+    }
 
     if (showExitDialog) {
         AlertDialog(
@@ -302,9 +315,10 @@ fun QuizSessionScreen(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.weight(1f),
                     ) {
                         StatusPill(
-                            text = category.code,
+                            text = if (question.acsCode.isNotBlank()) question.acsCode else category.code,
                             backgroundColor = cs.primaryContainer,
                             contentColor = cs.onPrimaryContainer,
                         )
@@ -315,6 +329,16 @@ fun QuizSessionScreen(
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { showNoteDialog = true },
+                            modifier = Modifier.testTag("quiz_note_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.EditNote,
+                                contentDescription = "Personal study note",
+                                tint = if (question.userNote.isNotBlank()) ext.warning else cs.onSurfaceVariant,
+                            )
+                        }
                         IconButton(
                             onClick = { onToggleFlag(question.id) },
                             modifier = Modifier.testTag("quiz_flag_button"),
@@ -448,6 +472,20 @@ fun QuizSessionScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = cs.onSurface,
                             )
+                            if (question.userNote.isNotBlank()) {
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = ext.warningContainer.copy(alpha = 0.55f),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        text = "MY NOTE: ${question.userNote}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = ext.onWarningContainer,
+                                        modifier = Modifier.padding(10.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

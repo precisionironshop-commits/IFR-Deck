@@ -17,7 +17,7 @@ enum class IfrCategory(
         subtitle = "14 CFR Part 61 & 91, fuel, alternates, lost comms",
         code = "FAR",
         refTag = "14 CFR 61/91",
-        versionTag = "v2026.4",
+        versionTag = "v2026.7",
         sizeKb = 420,
     ),
     INSTRUMENTS(
@@ -27,7 +27,7 @@ enum class IfrCategory(
         subtitle = "Pitot-static, gyros, AHRS, magnetic compass errors",
         code = "SYS",
         refTag = "IFH Ch. 5",
-        versionTag = "v2026.4",
+        versionTag = "v2026.7",
         sizeKb = 510,
     ),
     WEATHER(
@@ -37,7 +37,7 @@ enum class IfrCategory(
         subtitle = "METAR/TAF, icing, fronts, thunderstorms, fog",
         code = "WX",
         refTag = "AC 00-45H",
-        versionTag = "v2026.4",
+        versionTag = "v2026.7",
         sizeKb = 465,
     ),
     NAVIGATION(
@@ -47,7 +47,7 @@ enum class IfrCategory(
         subtitle = "VOR/GPS/RNAV, holds, MEA/MOCA, airway charts",
         code = "NAV",
         refTag = "AIM Ch. 5",
-        versionTag = "v2026.4",
+        versionTag = "v2026.7",
         sizeKb = 580,
     ),
     APPROACHES(
@@ -57,7 +57,7 @@ enum class IfrCategory(
         subtitle = "ILS/LPV/LOC, DA/MDA, VDP, circling, lighting",
         code = "IAP",
         refTag = "AIM 5-4",
-        versionTag = "v2026.4",
+        versionTag = "v2026.7",
         sizeKb = 610,
     ),
     PLANNING(
@@ -67,7 +67,7 @@ enum class IfrCategory(
         subtitle = "Cruise altitudes, oxygen, spatial disorientation",
         code = "ADM",
         refTag = "PHAK Ch. 17",
-        versionTag = "v2026.4",
+        versionTag = "v2026.7",
         sizeKb = 395,
     );
 

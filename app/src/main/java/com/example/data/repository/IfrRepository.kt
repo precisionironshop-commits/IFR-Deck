@@ -2,6 +2,8 @@ package com.example.data.repository
 
 import com.example.data.local.FlashcardDao
 import com.example.data.local.FlashcardEntity
+import com.example.data.local.PlateProgressDao
+import com.example.data.local.PlateProgressEntity
 import com.example.data.local.QuestionDao
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuizAnswerEntity
@@ -60,6 +62,7 @@ class IfrRepository(
     private val quizSessionDao: QuizSessionDao,
     private val studyPackDao: StudyPackDao,
     private val studyActivityDao: StudyActivityDao,
+    private val plateProgressDao: PlateProgressDao,
 ) {
     val allQuestions: Flow<List<QuestionEntity>> = questionDao.observeAllQuestions()
     val missedQuestions: Flow<List<QuestionEntity>> = questionDao.observeMissedQuestions()
@@ -68,6 +71,7 @@ class IfrRepository(
     val allSessions: Flow<List<QuizSessionEntity>> = quizSessionDao.observeAllSessions()
     val allStudyPacks: Flow<List<StudyPackEntity>> = studyPackDao.observeAllPacks()
     val recentActivity: Flow<List<StudyActivityEntity>> = studyActivityDao.observeRecentActivity()
+    val allPlateProgress: Flow<List<PlateProgressEntity>> = plateProgressDao.observeAll()
 
     fun previewSm2(card: FlashcardEntity, rating: CardRating, nowMillis: Long = System.currentTimeMillis()): Sm2Result {
         var reps = card.repetitions
@@ -145,6 +149,14 @@ class IfrRepository(
         flashcardDao.setBookmarked(cardId, bookmarked)
     }
 
+    suspend fun saveQuestionNote(questionId: String, note: String) {
+        questionDao.setUserNote(questionId, note.trim())
+    }
+
+    suspend fun saveFlashcardNote(cardId: String, note: String) {
+        flashcardDao.setUserNote(cardId, note.trim())
+    }
+
     suspend fun recordSingleQuestionAnswer(questionId: String, isCorrect: Boolean) {
         questionDao.recordAnswer(questionId, isCorrect, System.currentTimeMillis())
         recordActivity(questionsDelta = 1, cardsDelta = 0, secondsDelta = 30)
@@ -217,10 +229,47 @@ class IfrRepository(
         studyPackDao.markAllVerified(System.currentTimeMillis())
     }
 
+    suspend fun markPlateStudied(plateId: String) {
+        val now = System.currentTimeMillis()
+        val existing = plateProgressDao.getById(plateId)
+        val updated = existing?.copy(studiedAt = now) ?: PlateProgressEntity(
+            plateId = plateId,
+            studiedAt = now,
+        )
+        plateProgressDao.upsert(updated)
+    }
+
+    suspend fun recordPlateQuizScore(plateId: String, correctCount: Int, totalCount: Int) {
+        val now = System.currentTimeMillis()
+        val pct = if (totalCount > 0) ((correctCount.toFloat() / totalCount) * 100f).roundToInt() else 0
+        val existing = plateProgressDao.getById(plateId)
+        val updated = if (existing == null) {
+            PlateProgressEntity(
+                plateId = plateId,
+                studiedAt = now,
+                bestScorePercent = pct,
+                lastScorePercent = pct,
+                attempts = 1,
+                lastCompletedAt = now,
+            )
+        } else {
+            existing.copy(
+                studiedAt = if (existing.studiedAt == 0L) now else existing.studiedAt,
+                bestScorePercent = max(existing.bestScorePercent, pct),
+                lastScorePercent = pct,
+                attempts = existing.attempts + 1,
+                lastCompletedAt = now,
+            )
+        }
+        plateProgressDao.upsert(updated)
+        recordActivity(questionsDelta = totalCount, cardsDelta = 0, secondsDelta = totalCount * 25)
+    }
+
     suspend fun resetQuizHistory() {
         quizSessionDao.clearAllSessions()
         questionDao.resetAllStats()
         studyActivityDao.clearAll()
+        plateProgressDao.clearAll()
     }
 
     suspend fun resetFlashcardProgress() {

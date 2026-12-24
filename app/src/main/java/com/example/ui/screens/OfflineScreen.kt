@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -8,17 +9,21 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -32,6 +37,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -80,10 +86,15 @@ fun OfflineScreen(
     onSetTimedExamDefault: (Boolean) -> Unit,
     onResetQuizHistory: () -> Unit,
     onResetFlashcards: () -> Unit,
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = IfrTheme.colors
+
+    if (onBack != null) {
+        BackHandler { onBack() }
+    }
 
     var confirmResetQuizzes by remember { mutableStateOf(false) }
     var confirmResetCards by remember { mutableStateOf(false) }
@@ -134,7 +145,10 @@ fun OfflineScreen(
 
     Box(
         contentAlignment = Alignment.TopCenter,
-        modifier = modifier.fillMaxSize().background(cs.background),
+        modifier = modifier
+            .fillMaxSize()
+            .background(cs.background)
+            .let { if (onBack != null) it.windowInsetsPadding(WindowInsets.safeDrawing) else it },
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().widthIn(max = 700.dp),
@@ -142,17 +156,32 @@ fun OfflineScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                    Text(
-                        text = "Offline & Settings",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = cs.onBackground,
-                    )
-                    Text(
-                        text = "Manage local study packs, cockpit theme, and exam defaults",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(vertical = 4.dp),
+                ) {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack, modifier = Modifier.testTag("offline_back_button")) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = "Back",
+                                tint = cs.onBackground,
+                            )
+                        }
+                    }
+                    Column {
+                        Text(
+                            text = "Offline & Settings",
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = cs.onBackground,
+                        )
+                        Text(
+                            text = "Manage local study packs, cockpit theme, and exam defaults",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 

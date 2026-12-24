@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.FlashcardEntity
+import com.example.data.local.PlateProgressEntity
 import com.example.data.local.QuestionEntity
 import com.example.data.local.QuizSessionEntity
 import com.example.data.local.StudyActivityEntity
@@ -15,7 +16,9 @@ import com.example.data.repository.IfrRepository
 import com.example.data.repository.QuizSubmissionAnswer
 import com.example.data.repository.SessionDetail
 import com.example.data.repository.Sm2Result
+import com.example.data.seed.AcsCodes
 import com.example.data.seed.IfrCategory
+import com.example.data.seed.ProcedurePlate
 import com.example.ui.theme.ThemeMode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -35,6 +38,8 @@ class MainViewModel(
 
     private val _activeQuiz = MutableStateFlow<ActiveQuizState?>(null)
     private val _activeDeck = MutableStateFlow<ActiveDeckState?>(null)
+    private val _selectedPlate = MutableStateFlow<ProcedurePlate?>(null)
+    private val _activePlateQuiz = MutableStateFlow<ActivePlateQuizState?>(null)
     private val _selectedSessionDetail = MutableStateFlow<SessionDetail?>(null)
     private val _selectedCardFilter = MutableStateFlow(FlashcardFilter.ALL)
     private val _statusMessage = MutableStateFlow<VerificationBanner?>(null)
@@ -61,9 +66,10 @@ class MainViewModel(
 
     val dashboardState: StateFlow<AppDashboardState> = combine(
         dbSnapshot,
+        repository.allPlateProgress,
         preferencesManager.preferencesFlow,
-    ) { raw, prefs ->
-        buildDashboard(raw, prefs)
+    ) { raw, plates, prefs ->
+        buildDashboard(raw, plates, prefs)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -72,11 +78,17 @@ class MainViewModel(
 
     val activeQuiz: StateFlow<ActiveQuizState?> = _activeQuiz
     val activeDeck: StateFlow<ActiveDeckState?> = _activeDeck
+    val selectedPlate: StateFlow<ProcedurePlate?> = _selectedPlate
+    val activePlateQuiz: StateFlow<ActivePlateQuizState?> = _activePlateQuiz
     val selectedSessionDetail: StateFlow<SessionDetail?> = _selectedSessionDetail
     val selectedCardFilter: StateFlow<FlashcardFilter> = _selectedCardFilter
     val statusMessage: StateFlow<VerificationBanner?> = _statusMessage
 
-    private fun buildDashboard(raw: RawDbSnapshot, prefs: UserPreferences): AppDashboardState {
+    private fun buildDashboard(
+        raw: RawDbSnapshot,
+        plateList: List<PlateProgressEntity>,
+        prefs: UserPreferences,
+    ): AppDashboardState {
         val now = System.currentTimeMillis()
         val questionsByCat = raw.questions.groupBy { it.category }
         val cardsByCat = raw.flashcards.groupBy { it.category }
@@ -147,6 +159,26 @@ class MainViewModel(
         }
         val todayAct = activityMap[IfrRepository.todayKey(0)]
 
+        val plateMap = plateList.associateBy { it.plateId }
+        val acsGroups = raw.questions.groupBy { AcsCodes.taskPrefix(it.acsCode.ifBlank { AcsCodes.forQuestion(it.id) }) }
+        val acsStats = AcsCodes.areas.mapNotNull { area ->
+            val qList = acsGroups[area.prefix].orEmpty()
+            if (qList.isEmpty()) null
+            else {
+                val seenTotal = qList.sumOf { it.timesSeen }
+                val correctTotal = qList.sumOf { it.timesCorrect }
+                val acc = if (seenTotal > 0) ((correctTotal.toFloat() / seenTotal) * 100f).roundToInt() else 0
+                AcsStatRow(
+                    prefix = area.prefix,
+                    title = area.areaTitle,
+                    totalQuestions = qList.size,
+                    seenCount = seenTotal,
+                    correctCount = correctTotal,
+                    accuracyPercent = acc,
+                )
+            }
+        }.sortedWith(compareBy<AcsStatRow> { if (it.seenCount == 0) 1 else 0 }.thenBy { it.accuracyPercent })
+
         return AppDashboardState(
             isLoaded = raw.questions.isNotEmpty(),
             questions = raw.questions,
@@ -154,7 +186,11 @@ class MainViewModel(
             sessions = raw.sessions,
             studyPacks = raw.packs,
             recentActivity = raw.activity,
+            plateProgress = plateMap,
+            platesStudiedCount = plateList.count { it.studiedAt > 0L },
+            platesPassedCount = plateList.count { it.attempts > 0 && it.bestScorePercent >= 80 },
             categoryStats = categoryStats,
+            acsStats = acsStats,
             missedQuestionsCount = raw.questions.count { it.lastAnsweredCorrect == false },
             bookmarkedQuestionsCount = raw.questions.count { it.isBookmarked },
             totalQuestionsAnswered = totalSeen,
@@ -293,6 +329,27 @@ class MainViewModel(
                 questions = state.questions.map { q ->
                     if (q.id == questionId) q.copy(isBookmarked = newValue) else q
                 }
+            )
+        }
+    }
+
+    fun saveQuestionNote(questionId: String, note: String) {
+        val cleaned = note.trim()
+        viewModelScope.launch {
+            repository.saveQuestionNote(questionId, cleaned)
+        }
+        _activeQuiz.update { state ->
+            state?.copy(
+                questions = state.questions.map { q ->
+                    if (q.id == questionId) q.copy(userNote = cleaned) else q
+                },
+            )
+        }
+        _selectedSessionDetail.update { detail ->
+            detail?.copy(
+                items = detail.items.map { item ->
+                    if (item.question.id == questionId) item.copy(question = item.question.copy(userNote = cleaned)) else item
+                },
             )
         }
     }
@@ -464,12 +521,81 @@ class MainViewModel(
         }
     }
 
+    fun saveFlashcardNote(cardId: String, note: String) {
+        val cleaned = note.trim()
+        viewModelScope.launch {
+            repository.saveFlashcardNote(cardId, cleaned)
+        }
+        _activeDeck.update { state ->
+            state?.copy(
+                cards = state.cards.map { c ->
+                    if (c.id == cardId) c.copy(userNote = cleaned) else c
+                },
+            )
+        }
+    }
+
     fun previewCardInterval(card: FlashcardEntity, rating: CardRating): Sm2Result {
         return repository.previewSm2(card, rating)
     }
 
     fun closeFlashcardDeck() {
         _activeDeck.value = null
+    }
+
+    // ==================== PROCEDURE PLATE ACTIONS ====================
+
+    fun openPlate(plate: ProcedurePlate) {
+        _selectedPlate.value = plate
+    }
+
+    fun markPlateStudied(plateId: String) {
+        viewModelScope.launch { repository.markPlateStudied(plateId) }
+    }
+
+    fun startPlateQuiz(plate: ProcedurePlate, blindMode: Boolean = false) {
+        _selectedPlate.value = plate
+        _activePlateQuiz.value = ActivePlateQuizState(plate = plate, blindMode = blindMode)
+    }
+
+    fun selectPlateQuizAnswer(questionId: String, optionIndex: Int) {
+        _activePlateQuiz.update { state ->
+            if (state == null || state.answers.containsKey(questionId)) state
+            else state.copy(answers = state.answers + (questionId to optionIndex))
+        }
+    }
+
+    fun nextPlateQuestion() {
+        _activePlateQuiz.update { state ->
+            if (state == null || state.currentIndex >= state.plate.questions.lastIndex) state
+            else state.copy(currentIndex = state.currentIndex + 1)
+        }
+    }
+
+    fun previousPlateQuestion() {
+        _activePlateQuiz.update { state ->
+            if (state == null || state.currentIndex <= 0) state
+            else state.copy(currentIndex = state.currentIndex - 1)
+        }
+    }
+
+    fun finishPlateQuiz() {
+        val state = _activePlateQuiz.value ?: return
+        val correct = state.plate.questions.count { q -> state.answers[q.id] == q.correctIndex }
+        val total = state.plate.questions.size
+        val pct = if (total > 0) ((correct.toFloat() / total) * 100f).roundToInt() else 0
+        _activePlateQuiz.value = state.copy(
+            isComplete = true,
+            finalCorrectCount = correct,
+            finalScorePercent = pct,
+        )
+        viewModelScope.launch {
+            repository.recordPlateQuizScore(state.plate.id, correct, total)
+        }
+    }
+
+    fun closePlateQuiz() {
+        _activePlateQuiz.value = null
     }
 
     // ==================== PREFERENCES & OFFLINE ACTIONS ====================

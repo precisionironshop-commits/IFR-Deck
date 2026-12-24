@@ -24,6 +24,8 @@ data class QuestionEntity(
     val timesCorrect: Int = 0,
     val lastAnsweredCorrect: Boolean? = null,
     val lastAnsweredAt: Long = 0L,
+    val acsCode: String = "",
+    val userNote: String = "",
 ) {
     fun options(): List<String> = listOf(optionA, optionB, optionC, optionD)
 }
@@ -44,6 +46,7 @@ data class FlashcardEntity(
     val dueAtMillis: Long = 0L,
     val lastReviewedAt: Long = 0L,
     val lastRating: Int = 0, // 0 = New, 1 = Again, 2 = Hard, 3 = Good, 4 = Easy
+    val userNote: String = "",
 )
 
 @Entity(tableName = "quiz_sessions")
@@ -98,4 +101,14 @@ data class StudyActivityEntity(
     val questionsAnswered: Int = 0,
     val cardsReviewed: Int = 0,
     val studySeconds: Int = 0,
+)
+
+@Entity(tableName = "plate_progress")
+data class PlateProgressEntity(
+    @PrimaryKey val plateId: String,
+    val studiedAt: Long = 0L,
+    val bestScorePercent: Int = 0,
+    val lastScorePercent: Int = 0,
+    val attempts: Int = 0,
+    val lastCompletedAt: Long = 0L,
 )

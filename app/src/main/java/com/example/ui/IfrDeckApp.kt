@@ -2,6 +2,7 @@ package com.example.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,12 +15,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Flight
-import androidx.compose.material.icons.outlined.OfflinePin
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Style
 import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.Assignment
 import androidx.compose.material.icons.rounded.Flight
-import androidx.compose.material.icons.rounded.OfflinePin
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,21 +53,39 @@ import com.example.R
 import com.example.ui.screens.BriefScreen
 import com.example.ui.screens.FlashcardStudyScreen
 import com.example.ui.screens.FlashcardsHubScreen
+import com.example.ui.screens.HoldingTrainerScreen
+import com.example.ui.screens.IfrCalculatorScreen
 import com.example.ui.screens.OfflineScreen
+import com.example.ui.screens.OralPrepScreen
+import com.example.ui.screens.PlateQuizScreen
+import com.example.ui.screens.PlateViewerScreen
+import com.example.ui.screens.PlatesHubScreen
 import com.example.ui.screens.PracticeTestsScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.QuizResultScreen
 import com.example.ui.screens.QuizSessionScreen
+import com.example.ui.screens.SearchScreen
+import com.example.ui.screens.VorSimulatorScreen
+import com.example.ui.screens.WeatherLabScreen
 
 private object Routes {
     const val BRIEF = "brief"
+    const val PLATES = "plates"
     const val TESTS = "tests"
     const val CARDS = "cards"
     const val PROGRESS = "progress"
     const val OFFLINE = "offline"
+    const val PLATE_VIEWER = "plate_viewer"
+    const val PLATE_QUIZ = "plate_quiz"
     const val QUIZ_SESSION = "quiz_session"
     const val QUIZ_RESULT = "quiz_result"
     const val FLASHCARD_STUDY = "flashcard_study"
+    const val HOLDING_TRAINER = "holding_trainer"
+    const val VOR_SIM = "vor_sim"
+    const val IFR_CALC = "ifr_calc"
+    const val WEATHER_LAB = "weather_lab"
+    const val ORAL_PREP = "oral_prep"
+    const val SEARCH = "search"
 }
 
 private enum class TopDestination(
@@ -77,10 +96,10 @@ private enum class TopDestination(
     val testTag: String,
 ) {
     BRIEF(Routes.BRIEF, R.string.nav_brief, Icons.Rounded.Flight, Icons.Outlined.Flight, "nav_brief"),
+    PLATES(Routes.PLATES, R.string.nav_plates, Icons.Rounded.Map, Icons.Outlined.Map, "nav_plates"),
     TESTS(Routes.TESTS, R.string.nav_tests, Icons.Rounded.Assignment, Icons.Outlined.Assignment, "nav_tests"),
     CARDS(Routes.CARDS, R.string.nav_cards, Icons.Rounded.Style, Icons.Outlined.Style, "nav_cards"),
     PROGRESS(Routes.PROGRESS, R.string.nav_progress, Icons.Rounded.Analytics, Icons.Outlined.Analytics, "nav_progress"),
-    OFFLINE(Routes.OFFLINE, R.string.nav_offline, Icons.Rounded.OfflinePin, Icons.Outlined.OfflinePin, "nav_offline"),
 }
 
 @Composable
@@ -94,6 +113,8 @@ fun IfrDeckApp(
 
     val activeQuiz by viewModel.activeQuiz.collectAsStateWithLifecycle()
     val activeDeck by viewModel.activeDeck.collectAsStateWithLifecycle()
+    val selectedPlate by viewModel.selectedPlate.collectAsStateWithLifecycle()
+    val activePlateQuiz by viewModel.activePlateQuiz.collectAsStateWithLifecycle()
     val sessionDetail by viewModel.selectedSessionDetail.collectAsStateWithLifecycle()
     val selectedCardFilter by viewModel.selectedCardFilter.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
@@ -160,7 +181,11 @@ fun IfrDeckApp(
                 }
             },
         ) { innerPadding ->
-            Row(modifier = Modifier.fillMaxSize().padding(if (isTopLevelRoute) innerPadding else androidx.compose.foundation.layout.PaddingValues(0.dp))) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(if (isTopLevelRoute) innerPadding else PaddingValues(0.dp)),
+            ) {
                 if (useRail) {
                     NavigationRail(
                         containerColor = cs.surfaceContainer,
@@ -223,10 +248,28 @@ fun IfrDeckApp(
                                         navController.navigate(Routes.FLASHCARD_STUDY)
                                     }
                                 },
+                                onOpenPlates = { navigateTab(Routes.PLATES) },
+                                onOpenOffline = { navController.navigate(Routes.OFFLINE) },
                                 onOpenCategoryDrill = { cat ->
                                     if (viewModel.startQuiz(QuizMode.CATEGORY_DRILL, category = cat, questionCount = 10)) {
                                         navController.navigate(Routes.QUIZ_SESSION)
                                     }
+                                },
+                                onOpenSearch = { navController.navigate(Routes.SEARCH) },
+                                onOpenHoldingTrainer = { navController.navigate(Routes.HOLDING_TRAINER) },
+                                onOpenVorSim = { navController.navigate(Routes.VOR_SIM) },
+                                onOpenCalculator = { navController.navigate(Routes.IFR_CALC) },
+                                onOpenWeatherLab = { navController.navigate(Routes.WEATHER_LAB) },
+                                onOpenOralPrep = { navController.navigate(Routes.ORAL_PREP) },
+                            )
+                        }
+
+                        composable(Routes.PLATES) {
+                            PlatesHubScreen(
+                                state = dashboard,
+                                onOpenPlate = { plate ->
+                                    viewModel.openPlate(plate)
+                                    navController.navigate(Routes.PLATE_VIEWER)
                                 },
                             )
                         }
@@ -295,7 +338,49 @@ fun IfrDeckApp(
                                 onSetTimedExamDefault = viewModel::setTimedExamDefault,
                                 onResetQuizHistory = viewModel::resetQuizHistory,
                                 onResetFlashcards = viewModel::resetFlashcardProgress,
+                                onBack = { navController.popBackStack() },
                             )
+                        }
+
+                        composable(Routes.PLATE_VIEWER) {
+                            val plate = selectedPlate
+                            if (plate != null) {
+                                PlateViewerScreen(
+                                    plate = plate,
+                                    bestScorePercent = dashboard.plateProgress[plate.id]?.bestScorePercent,
+                                    onMarkStudied = viewModel::markPlateStudied,
+                                    onStartQuiz = { p, blindMode ->
+                                        viewModel.startPlateQuiz(p, blindMode)
+                                        navController.navigate(Routes.PLATE_QUIZ)
+                                    },
+                                    onBack = { navController.popBackStack() },
+                                )
+                            } else {
+                                LaunchedEffect(Unit) { navController.popBackStack() }
+                            }
+                        }
+
+                        composable(Routes.PLATE_QUIZ) {
+                            val plateQuiz = activePlateQuiz
+                            if (plateQuiz != null) {
+                                PlateQuizScreen(
+                                    quiz = plateQuiz,
+                                    onSelectAnswer = viewModel::selectPlateQuizAnswer,
+                                    onPrevious = viewModel::previousPlateQuestion,
+                                    onNext = viewModel::nextPlateQuestion,
+                                    onFinish = viewModel::finishPlateQuiz,
+                                    onBackToPlate = {
+                                        viewModel.closePlateQuiz()
+                                        navController.popBackStack()
+                                    },
+                                    onExitToHub = {
+                                        viewModel.closePlateQuiz()
+                                        navController.popBackStack(Routes.PLATES, inclusive = false)
+                                    },
+                                )
+                            } else {
+                                LaunchedEffect(Unit) { navController.popBackStack() }
+                            }
                         }
 
                         composable(Routes.QUIZ_SESSION) {
@@ -306,6 +391,7 @@ fun IfrDeckApp(
                                     onSelectAnswer = viewModel::selectAnswer,
                                     onToggleFlag = viewModel::toggleFlagQuestion,
                                     onToggleBookmark = viewModel::toggleQuestionBookmark,
+                                    onSaveNote = viewModel::saveQuestionNote,
                                     onGoToQuestion = viewModel::goToQuestion,
                                     onPrevious = viewModel::previousQuestion,
                                     onNext = viewModel::nextQuestion,
@@ -322,9 +408,7 @@ fun IfrDeckApp(
                                     },
                                 )
                             } else {
-                                LaunchedEffect(Unit) {
-                                    navController.popBackStack()
-                                }
+                                LaunchedEffect(Unit) { navController.popBackStack() }
                             }
                         }
 
@@ -341,11 +425,10 @@ fun IfrDeckApp(
                                             }
                                         }
                                     },
+                                    onSaveNote = viewModel::saveQuestionNote,
                                 )
                             } else {
-                                LaunchedEffect(Unit) {
-                                    navController.popBackStack()
-                                }
+                                LaunchedEffect(Unit) { navController.popBackStack() }
                             }
                         }
 
@@ -359,16 +442,47 @@ fun IfrDeckApp(
                                     onRate = viewModel::rateCurrentCard,
                                     onPrevious = viewModel::previousFlashcard,
                                     onToggleBookmark = viewModel::toggleFlashcardBookmark,
+                                    onSaveNote = viewModel::saveFlashcardNote,
                                     onClose = {
                                         viewModel.closeFlashcardDeck()
                                         navController.popBackStack()
                                     },
                                 )
                             } else {
-                                LaunchedEffect(Unit) {
-                                    navController.popBackStack()
-                                }
+                                LaunchedEffect(Unit) { navController.popBackStack() }
                             }
+                        }
+
+                        composable(Routes.HOLDING_TRAINER) {
+                            HoldingTrainerScreen(onBack = { navController.popBackStack() })
+                        }
+
+                        composable(Routes.VOR_SIM) {
+                            VorSimulatorScreen(onBack = { navController.popBackStack() })
+                        }
+
+                        composable(Routes.IFR_CALC) {
+                            IfrCalculatorScreen(onBack = { navController.popBackStack() })
+                        }
+
+                        composable(Routes.WEATHER_LAB) {
+                            WeatherLabScreen(onBack = { navController.popBackStack() })
+                        }
+
+                        composable(Routes.ORAL_PREP) {
+                            OralPrepScreen(onBack = { navController.popBackStack() })
+                        }
+
+                        composable(Routes.SEARCH) {
+                            SearchScreen(
+                                state = dashboard,
+                                onOpenPlate = { plate ->
+                                    viewModel.openPlate(plate)
+                                    navController.navigate(Routes.PLATE_VIEWER)
+                                },
+                                onOpenOralPrep = { navController.navigate(Routes.ORAL_PREP) },
+                                onBack = { navController.popBackStack() },
+                            )
                         }
                     }
                 }

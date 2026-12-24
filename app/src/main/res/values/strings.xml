@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">IFR Deck</string>
     <string name="nav_brief">Brief</string>
+    <string name="nav_plates">Plates</string>
     <string name="nav_tests">Tests</string>
     <string name="nav_cards">Cards</string>
     <string name="nav_progress">Progress</string>

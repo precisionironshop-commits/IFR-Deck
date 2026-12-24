@@ -39,12 +39,15 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.AcsStatRow
 import com.example.ui.AppDashboardState
 import com.example.ui.CategoryStats
 import com.example.ui.components.ReadinessGauge
 import com.example.ui.components.ScoreTrendChart
+import com.example.ui.components.StatusPill
 import com.example.ui.components.categoryIcon
 import com.example.ui.theme.IfrTheme
+import com.example.ui.theme.MonoCodeStyle
 import com.example.ui.theme.MonoMetricMedium
 
 @Composable
@@ -265,7 +268,86 @@ fun ProgressScreen(
             items(state.categoryStats, key = { "prog_${it.category.id}" }) { stats ->
                 MasteryBarRow(stats = stats)
             }
+
+            // FAA-S-ACS-8C Weak Areas Breakdown
+            if (state.acsStats.isNotEmpty()) {
+                item {
+                    Column(
+                        modifier = Modifier.padding(top = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "ACS Task Breakdown",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = cs.onBackground,
+                        )
+                        Text(
+                            text = "FAA-S-ACS-8C areas sorted weakest first",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = cs.onSurfaceVariant,
+                        )
+                    }
+                }
+                item {
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer),
+                        modifier = Modifier.fillMaxWidth().border(1.dp, cs.outlineVariant, RoundedCornerShape(20.dp)),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            val topRows = state.acsStats.take(8)
+                            topRows.forEach { row ->
+                                AcsTaskRow(row = row)
+                            }
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun AcsTaskRow(row: AcsStatRow) {
+    val cs = MaterialTheme.colorScheme
+    val ext = IfrTheme.colors
+    val color = when {
+        row.seenCount == 0 -> cs.onSurfaceVariant
+        row.accuracyPercent >= 80 -> ext.success
+        row.accuracyPercent >= 65 -> ext.warning
+        else -> ext.danger
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        StatusPill(
+            text = row.prefix,
+            backgroundColor = cs.surfaceContainerHigh,
+            contentColor = cs.primary,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = row.title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurface,
+                maxLines = 1,
+            )
+            Text(
+                text = "${row.totalQuestions} Q · ${if (row.seenCount == 0) "Not tried" else "${row.correctCount}/${row.seenCount} hits"}",
+                style = MonoCodeStyle,
+                color = cs.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = if (row.seenCount == 0) "—" else "${row.accuracyPercent}%",
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            color = color,
+        )
     }
 }
 

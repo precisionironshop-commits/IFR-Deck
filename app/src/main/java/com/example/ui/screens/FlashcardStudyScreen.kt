@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Flip
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.Button
@@ -45,6 +46,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +67,7 @@ import com.example.data.seed.IfrCategory
 import com.example.ui.ActiveDeckState
 import com.example.ui.components.AviationDiagramCard
 import com.example.ui.components.LocalDrawableImage
+import com.example.ui.components.NoteEditorDialog
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.IfrTheme
 import com.example.ui.theme.MonoCodeStyle
@@ -76,13 +81,27 @@ fun FlashcardStudyScreen(
     onRate: (CardRating) -> Unit,
     onPrevious: () -> Unit,
     onToggleBookmark: (String) -> Unit,
+    onSaveNote: (cardId: String, note: String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = IfrTheme.colors
 
+    var showNoteDialog by remember { mutableStateOf(false) }
+
     BackHandler { onClose() }
+
+    if (showNoteDialog) {
+        deck.currentCard?.let { card ->
+            NoteEditorDialog(
+                title = "Card Note · ${card.codeBadge.ifBlank { IfrCategory.fromId(card.category).code }}",
+                initialNote = card.userNote,
+                onSave = { onSaveNote(card.id, it) },
+                onDismiss = { showNoteDialog = false },
+            )
+        }
+    }
 
     Column(
         modifier = modifier
@@ -118,6 +137,16 @@ fun FlashcardStudyScreen(
             }
             deck.currentCard?.let { card ->
                 if (!deck.isComplete) {
+                    IconButton(
+                        onClick = { showNoteDialog = true },
+                        modifier = Modifier.testTag("flashcard_note_button"),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.EditNote,
+                            contentDescription = "Personal card note",
+                            tint = if (card.userNote.isNotBlank()) ext.warning else cs.onSurfaceVariant,
+                        )
+                    }
                     IconButton(
                         onClick = { onToggleBookmark(card.id) },
                         modifier = Modifier.testTag("flashcard_bookmark_button"),
@@ -275,6 +304,22 @@ fun FlashcardStudyScreen(
                                     color = cs.onSurfaceVariant,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.padding(12.dp),
+                                )
+                            }
+                        }
+
+                        if (showBackFace && card.userNote.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = ext.warningContainer.copy(alpha = 0.55f),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = "MY NOTE: ${card.userNote}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = ext.onWarningContainer,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.padding(10.dp),
                                 )
                             }
                         }

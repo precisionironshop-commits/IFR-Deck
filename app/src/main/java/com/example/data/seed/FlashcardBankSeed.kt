@@ -11,7 +11,7 @@ object FlashcardBankSeed {
             front = "IFR Currency Requirements (6 calendar months)",
             back = "6 instrument approaches, Holding procedures & tasks, and Intercepting & Tracking courses using electronic navigation systems.",
             codeBadge = "6-HITS",
-            memoryHook = "14 CFR §61.57(c) — Months 7–12 grace period needs a safety pilot; beyond 12 months requires an IPC.",
+            memoryHook = "14 CFR §61.57(c) — Months 7–12 grace period needs a safety pilot, CFII, or examiner (VMC/ATD); after 6 months lapsed requires an IPC.",
         ),
         FlashcardEntity(
             id = "fc_reg_2",
@@ -135,9 +135,9 @@ object FlashcardBankSeed {
             id = "fc_ins_8",
             category = IfrCategory.INSTRUMENTS.id,
             front = "Preflight Altimeter Field-Elevation Tolerance",
-            back = "Maximum allowable discrepancy between indicated altitude (with current altimeter setting) and known field elevation is ±75 feet.",
+            back = "Check against known field elevation. If the variation is in the order of ±75 feet, altimeter accuracy is questionable and should be referred to a rated repair station.",
             codeBadge = "±75 FT",
-            memoryHook = "Exceeding 75 ft grounds the aircraft for IFR until inspected.",
+            memoryHook = "AIM 7-2-3 advisory check — distinct from the mandatory 24-month §91.411 inspection.",
         ),
 
         // Aviation Weather (8)
@@ -236,7 +236,7 @@ object FlashcardBankSeed {
             id = "fc_nav_4",
             category = IfrCategory.NAVIGATION.id,
             front = "VOR vs. Localizer CDI Sensitivity",
-            back = "VOR: 10° full scale (2° per dot).\nLocalizer: 2.5° full scale (0.5° per dot) — 4× more sensitive.",
+            back = "VOR: 10° full scale (2° per dot).\nLocalizer: ~2.5° full scale to either side (0.5°/dot; ~5° total width, 700 ft at threshold) — 4× more sensitive.",
             codeBadge = "10° vs 2.5°",
             memoryHook = "Small heading corrections (≤5°) keep the localizer needle pegged center.",
             diagramType = DiagramType.VOR_CDI,
@@ -253,9 +253,9 @@ object FlashcardBankSeed {
             id = "fc_nav_6",
             category = IfrCategory.NAVIGATION.id,
             front = "GPS/WAAS CDI Scaling Phases",
-            back = "Enroute (>30 NM): 2.0 NM full scale.\nTerminal (≤30 NM): 1.0 NM full scale.\nLNAV Approach: 0.3 NM full scale.",
-            codeBadge = "2 / 1 / 0.3",
-            memoryHook = "Always verify active mode annunciation on the navigator before FAF.",
+            back = "Enroute (>30 NM): ±2.0 NM (WAAS) / ±5.0 NM (non-WAAS).\nTerminal (≤30 NM): ±1.0 NM.\nLNAV Approach: ±0.3 NM (ramps down starting 2 NM prior to FAF).",
+            codeBadge = "5 / 2 / 1 / 0.3",
+            memoryHook = "AIM 1-1-17 — Verify active mode annunciation before crossing the FAF.",
         ),
         FlashcardEntity(
             id = "fc_nav_7",
@@ -312,10 +312,10 @@ object FlashcardBankSeed {
         FlashcardEntity(
             id = "fc_app_5",
             category = IfrCategory.APPROACHES.id,
-            front = "Approach Categories (Based on 1.3 × Vso)",
-            back = "• Cat A: < 91 kt\n• Cat B: 91–120 kt\n• Cat C: 121–140 kt\n• Cat D: 141–165 kt\n• Cat E: > 165 kt",
+            front = "Approach Categories (Vref or 1.3 × Vso)",
+            back = "• Cat A: < 91 kt\n• Cat B: 91 to < 121 kt\n• Cat C: 121 to < 141 kt\n• Cat D: 141 to < 166 kt\n• Cat E: ≥ 166 kt",
             codeBadge = "CAT A–E",
-            memoryHook = "Exceeding speed during circling requires switching to the higher category minimums.",
+            memoryHook = "14 CFR §97.3 — Exceeding speed during circling requires the higher category minimums.",
         ),
         FlashcardEntity(
             id = "fc_app_6",

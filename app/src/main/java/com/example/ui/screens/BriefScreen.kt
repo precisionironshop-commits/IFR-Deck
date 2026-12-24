@@ -22,10 +22,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.RotateRight
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
@@ -33,6 +40,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -51,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.seed.IfrCategory
+import com.example.data.seed.ProcedurePlateBank
 import com.example.ui.AppDashboardState
 import com.example.ui.CategoryStats
 import com.example.ui.components.LocalDrawableImage
@@ -72,7 +81,15 @@ fun BriefScreen(
     onStartMockExam: () -> Unit,
     onStartMissedReview: () -> Unit,
     onStartDueFlashcards: () -> Unit,
+    onOpenPlates: () -> Unit,
+    onOpenOffline: () -> Unit,
     onOpenCategoryDrill: (IfrCategory) -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenHoldingTrainer: () -> Unit,
+    onOpenVorSim: () -> Unit,
+    onOpenCalculator: () -> Unit,
+    onOpenWeatherLab: () -> Unit,
+    onOpenOralPrep: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -108,7 +125,7 @@ fun BriefScreen(
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -128,6 +145,26 @@ fun BriefScreen(
                                 text = "${state.streakDays}d",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = ext.onWarningContainer,
+                            )
+                        }
+                        IconButton(
+                            onClick = onOpenSearch,
+                            modifier = Modifier.testTag("open_search_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = "Search regulations, cards, plates, and notes",
+                                tint = cs.onBackground,
+                            )
+                        }
+                        IconButton(
+                            onClick = onOpenOffline,
+                            modifier = Modifier.testTag("open_offline_settings_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.OfflinePin,
+                                contentDescription = "Offline mode and settings",
+                                tint = ext.success,
                             )
                         }
                     }
@@ -185,7 +222,7 @@ fun BriefScreen(
                                 color = HeroTextPrimary,
                             )
                             Text(
-                                text = "${state.questions.size} questions · ${state.flashcards.size} flashcards · 6 schematics",
+                                text = "${state.questions.size} Q · ${state.flashcards.size} cards · ${ProcedurePlateBank.allPlates.size} plates",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = HeroTextSecondary,
                             )
@@ -304,14 +341,75 @@ fun BriefScreen(
                             modifier = Modifier.weight(1f).testTag("action_review_missed"),
                         )
                         QuickActionTile(
-                            title = "Today's Goal",
-                            subtitle = "${state.todayQuestionsAnswered + state.todayCardsReviewed}/${state.preferences.dailyGoalQuestions} items",
-                            icon = Icons.Rounded.Bolt,
-                            accentColor = ext.warning,
-                            onClick = onStartQuick10,
-                            modifier = Modifier.weight(1f).testTag("action_daily_goal"),
+                            title = "Plates",
+                            subtitle = "${state.platesPassedCount}/${ProcedurePlateBank.allPlates.size} passed",
+                            icon = Icons.Rounded.Map,
+                            accentColor = ext.success,
+                            onClick = onOpenPlates,
+                            modifier = Modifier.weight(1f).testTag("action_open_plates"),
                         )
                     }
+                }
+            }
+
+            // Flight Deck Lab — Interactive Trainers & Checkride Prep
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "Flight Deck Lab",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = cs.onBackground,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QuickActionTile(
+                            title = "Hold Entries",
+                            subtitle = "AIM 5-3-8 trainer",
+                            icon = Icons.Rounded.RotateRight,
+                            accentColor = cs.primary,
+                            onClick = onOpenHoldingTrainer,
+                            modifier = Modifier.weight(1f).testTag("lab_holding_trainer"),
+                        )
+                        QuickActionTile(
+                            title = "VOR / BC Sim",
+                            subtitle = "Live CDI needle",
+                            icon = Icons.Rounded.Explore,
+                            accentColor = cs.secondary,
+                            onClick = onOpenVorSim,
+                            modifier = Modifier.weight(1f).testTag("lab_vor_sim"),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QuickActionTile(
+                            title = "Weather Lab",
+                            subtitle = "METAR/TAF 1-2-3",
+                            icon = Icons.Rounded.Cloud,
+                            accentColor = ext.warning,
+                            onClick = onOpenWeatherLab,
+                            modifier = Modifier.weight(1f).testTag("lab_weather"),
+                        )
+                        QuickActionTile(
+                            title = "E6B & Math",
+                            subtitle = "3° GS · Timer · Cold",
+                            icon = Icons.Rounded.Calculate,
+                            accentColor = ext.success,
+                            onClick = onOpenCalculator,
+                            modifier = Modifier.weight(1f).testTag("lab_calc"),
+                        )
+                    }
+                    QuickActionTile(
+                        title = "DPE Checkride Oral Prep",
+                        subtitle = "6 multi-part scenarios with examiner traps & citations",
+                        icon = Icons.Rounded.RecordVoiceOver,
+                        accentColor = cs.primary,
+                        onClick = onOpenOralPrep,
+                        modifier = Modifier.fillMaxWidth().testTag("lab_oral_prep"),
+                    )
                 }
             }
 

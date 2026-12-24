@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,7 +48,13 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.repository.SessionDetail
 import com.example.data.repository.SessionReviewItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.example.data.local.QuestionEntity
 import com.example.ui.components.LocalDrawableImage
+import com.example.ui.components.NoteEditorDialog
 import com.example.ui.components.ReadinessGauge
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.HeroTextPrimary
@@ -63,12 +70,24 @@ fun QuizResultScreen(
     detail: SessionDetail,
     onDone: () -> Unit,
     onRetryMissed: () -> Unit,
+    onSaveNote: (questionId: String, note: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = IfrTheme.colors
 
+    var noteTarget by remember { mutableStateOf<QuestionEntity?>(null) }
+
     BackHandler { onDone() }
+
+    noteTarget?.let { target ->
+        NoteEditorDialog(
+            title = "Note · ${target.acsCode.ifBlank { target.faaReference }}",
+            initialNote = target.userNote,
+            onSave = { onSaveNote(target.id, it) },
+            onDismiss = { noteTarget = null },
+        )
+    }
 
     val session = detail.session
     val scorePct = if (session.totalQuestions > 0) {
@@ -207,7 +226,11 @@ fun QuizResultScreen(
                 }
 
                 itemsIndexed(detail.items, key = { idx, item -> "${item.question.id}_$idx" }) { idx, item ->
-                    ReviewAnswerCard(index = idx + 1, item = item)
+                    ReviewAnswerCard(
+                        index = idx + 1,
+                        item = item,
+                        onEditNote = { noteTarget = item.question },
+                    )
                 }
             }
         }
@@ -218,6 +241,7 @@ fun QuizResultScreen(
 private fun ReviewAnswerCard(
     index: Int,
     item: SessionReviewItem,
+    onEditNote: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = IfrTheme.colors
@@ -242,19 +266,37 @@ private fun ReviewAnswerCard(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(
-                    imageVector = if (item.isCorrect) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-                    contentDescription = if (item.isCorrect) "Correct" else "Incorrect",
-                    tint = if (item.isCorrect) ext.success else ext.danger,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    text = "Q$index · ${item.question.faaReference}",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = if (item.isCorrect) ext.success else ext.danger,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Icon(
+                        imageVector = if (item.isCorrect) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                        contentDescription = if (item.isCorrect) "Correct" else "Incorrect",
+                        tint = if (item.isCorrect) ext.success else ext.danger,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = buildString {
+                            append("Q$index")
+                            if (item.question.acsCode.isNotBlank()) append(" · ${item.question.acsCode}")
+                            append(" · ${item.question.faaReference}")
+                        },
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = if (item.isCorrect) ext.success else ext.danger,
+                    )
+                }
+                IconButton(onClick = onEditNote) {
+                    Icon(
+                        imageVector = Icons.Rounded.EditNote,
+                        contentDescription = "Add or edit personal note",
+                        tint = if (item.question.userNote.isNotBlank()) ext.warning else cs.onSurfaceVariant,
+                    )
+                }
             }
             Text(
                 text = item.question.prompt,
@@ -278,6 +320,20 @@ private fun ReviewAnswerCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
             )
+            if (item.question.userNote.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = ext.warningContainer.copy(alpha = 0.55f),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = "MY NOTE: ${item.question.userNote}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ext.onWarningContainer,
+                        modifier = Modifier.padding(10.dp),
+                    )
+                }
+            }
         }
     }
 }

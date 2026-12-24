@@ -14,5 +14,6 @@ class AppContainer(context: Context) {
         quizSessionDao = database.quizSessionDao(),
         studyPackDao = database.studyPackDao(),
         studyActivityDao = database.studyActivityDao(),
+        plateProgressDao = database.plateProgressDao(),
     )
 }
