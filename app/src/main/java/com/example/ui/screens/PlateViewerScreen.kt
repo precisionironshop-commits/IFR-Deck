@@ -29,6 +29,9 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.ScreenLockLandscape
+import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +54,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.data.preferences.RotationMode
 import com.example.data.seed.NormalizedRect
 import com.example.data.seed.PlateInteractiveData
 import com.example.data.seed.PlateSection
@@ -69,6 +73,8 @@ private enum class PlateMode(val label: String) {
 fun PlateViewerScreen(
     plate: ProcedurePlate,
     bestScorePercent: Int?,
+    rotationMode: RotationMode,
+    onCycleRotationMode: () -> Unit,
     onMarkStudied: (String) -> Unit,
     onRecordTapFindScore: (plateId: String, correct: Int, total: Int) -> Unit,
     onBack: () -> Unit,
@@ -237,6 +243,21 @@ fun PlateViewerScreen(
                 }
             }
             IconButton(
+                onClick = onCycleRotationMode,
+                modifier = Modifier.testTag("plate_rotation_toggle_button"),
+            ) {
+                val rotIcon = when (rotationMode) {
+                    RotationMode.AUTO -> Icons.Rounded.ScreenRotation
+                    RotationMode.LANDSCAPE -> Icons.Rounded.ScreenLockLandscape
+                    RotationMode.PORTRAIT -> Icons.Rounded.ScreenLockPortrait
+                }
+                Icon(
+                    imageVector = rotIcon,
+                    contentDescription = "Screen rotation: ${rotationMode.label}. Tap to switch.",
+                    tint = if (rotationMode == RotationMode.AUTO) cs.onBackground else cs.primary,
+                )
+            }
+            IconButton(
                 onClick = { nightPlate = !nightPlate },
                 modifier = Modifier.testTag("plate_theme_toggle_button"),
             ) {
@@ -295,7 +316,20 @@ fun PlateViewerScreen(
             }
         } else {
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val wideLayout = maxWidth >= 720.dp
+                val wideLayout = maxWidth >= 600.dp || (maxWidth > maxHeight && maxWidth >= 480.dp)
+                val panelShape = if (wideLayout) {
+                    RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
+                } else {
+                    RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                }
+
+                LaunchedEffect(wideLayout) {
+                    if (scale > 1.01f) {
+                        val maxPan = (scale - 1f) * 340f
+                        offsetX = offsetX.coerceIn(-maxPan, maxPan)
+                        offsetY = offsetY.coerceIn(-maxPan * 1.4f, maxPan * 1.4f)
+                    }
+                }
 
                 val chartPane: @Composable (Modifier) -> Unit = { paneMod ->
                     Box(
@@ -316,7 +350,7 @@ fun PlateViewerScreen(
                             onTransform = handleTransform,
                             onTapNormalized = handlePlateTap,
                             onDoubleTap = handleDoubleTap,
-                            modifier = if (wideLayout) Modifier.fillMaxWidth(0.95f) else Modifier.fillMaxHeight(),
+                            modifier = Modifier.fillMaxHeight(),
                         )
                     }
                 }
@@ -325,8 +359,8 @@ fun PlateViewerScreen(
                     Surface(
                         color = cs.surface,
                         modifier = paneMod
-                            .border(1.dp, cs.outlineVariant, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)),
-                        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                            .border(1.dp, cs.outlineVariant, panelShape),
+                        shape = panelShape,
                     ) {
                         Column(
                             modifier = Modifier

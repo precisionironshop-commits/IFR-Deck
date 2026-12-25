@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.backup.IfrBackupPayload
 import com.example.data.local.StudyPackEntity
+import com.example.data.preferences.RotationMode
 import com.example.data.seed.IfrCategory
 import com.example.ui.AppDashboardState
 import kotlinx.coroutines.Dispatchers
@@ -92,6 +93,7 @@ fun OfflineScreen(
     onToggleStrictOffline: (Boolean) -> Unit,
     onVerifyPacks: () -> Unit,
     onSetThemeMode: (ThemeMode) -> Unit,
+    onSetRotationMode: (RotationMode) -> Unit,
     onSetImmediateFeedbackDefault: (Boolean) -> Unit,
     onSetTimedExamDefault: (Boolean) -> Unit,
     onResetQuizHistory: () -> Unit,
@@ -468,6 +470,32 @@ fun OfflineScreen(
                                     label = { Text(mode.label) },
                                     modifier = Modifier.testTag("theme_mode_${mode.name.lowercase()}"),
                                 )
+                            }
+                        }
+
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = "Screen Rotation",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = cs.onSurface,
+                            )
+                            Text(
+                                text = "Auto rotates freely for wide approach plates & landscape quiz splits",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                RotationMode.entries.forEach { mode ->
+                                    FilterChip(
+                                        selected = state.preferences.rotationMode == mode,
+                                        onClick = { onSetRotationMode(mode) },
+                                        label = { Text(mode.label) },
+                                        modifier = Modifier.testTag("rotation_mode_${mode.name.lowercase()}"),
+                                    )
+                                }
                             }
                         }
 

@@ -7,11 +7,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -293,20 +295,14 @@ fun QuizSessionScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(5.dp),
         )
 
-        // Scrollable Question Body
-        Box(
+        // Scrollable Question Body (single-column portrait, 2-column side-by-side landscape)
+        BoxWithConstraints(
             contentAlignment = Alignment.TopCenter,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = 700.dp)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                // Meta row + Flag / Bookmark
+            val wideQuiz = maxWidth > maxHeight && maxWidth >= 600.dp
+
+            val metaHeaderContent: @Composable () -> Unit = {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -361,20 +357,9 @@ fun QuizSessionScreen(
                         }
                     }
                 }
+            }
 
-                // Question Stem
-                Text(
-                    text = question.prompt,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = cs.onBackground,
-                )
-
-                // Embedded Avionics Diagram (100% offline Compose Canvas!)
-                if (question.diagramType.isNotBlank()) {
-                    AviationDiagramCard(diagramType = question.diagramType)
-                }
-
-                // Options A - D (randomized order per session, mapped back to canonical index)
+            val optionsContent: @Composable () -> Unit = {
                 val optionLabels = listOf("A", "B", "C", "D")
                 val allOptions = question.options()
                 val displayOrder = quiz.optionOrders[question.id] ?: allOptions.indices.toList()
@@ -446,9 +431,10 @@ fun QuizSessionScreen(
                         }
                     }
                 }
+            }
 
-                // Explanation Card (Immediate Feedback Mode)
-                AnimatedVisibility(visible = showFeedback) {
+            val explanationContent: @Composable () -> Unit = {
+                androidx.compose.animation.AnimatedVisibility(visible = showFeedback) {
                     val gotItRight = selectedIndex == question.correctIndex
                     Surface(
                         shape = RoundedCornerShape(18.dp),
@@ -491,6 +477,65 @@ fun QuizSessionScreen(
                             }
                         }
                     }
+                }
+            }
+
+            if (wideQuiz) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 1040.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.52f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        metaHeaderContent()
+                        Text(
+                            text = question.prompt,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = cs.onBackground,
+                        )
+                        if (question.diagramType.isNotBlank()) {
+                            AviationDiagramCard(diagramType = question.diagramType)
+                        }
+                        explanationContent()
+                    }
+                    Column(
+                        modifier = Modifier
+                            .weight(0.48f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        optionsContent()
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 700.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    metaHeaderContent()
+                    Text(
+                        text = question.prompt,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = cs.onBackground,
+                    )
+                    if (question.diagramType.isNotBlank()) {
+                        AviationDiagramCard(diagramType = question.diagramType)
+                    }
+                    optionsContent()
+                    explanationContent()
                 }
             }
         }

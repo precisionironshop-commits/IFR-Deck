@@ -340,6 +340,7 @@ fun IfrDeckApp(
                                 onToggleStrictOffline = viewModel::setStrictOfflineMode,
                                 onVerifyPacks = viewModel::verifyOfflinePacks,
                                 onSetThemeMode = viewModel::setThemeMode,
+                                onSetRotationMode = viewModel::setRotationMode,
                                 onSetImmediateFeedbackDefault = viewModel::setImmediateFeedbackDefault,
                                 onSetTimedExamDefault = viewModel::setTimedExamDefault,
                                 onResetQuizHistory = viewModel::resetQuizHistory,
@@ -358,6 +359,8 @@ fun IfrDeckApp(
                                 PlateViewerScreen(
                                     plate = plate,
                                     bestScorePercent = dashboard.plateProgress[plate.id]?.bestScorePercent,
+                                    rotationMode = dashboard.preferences.rotationMode,
+                                    onCycleRotationMode = viewModel::cycleRotationMode,
                                     onMarkStudied = viewModel::markPlateStudied,
                                     onRecordTapFindScore = viewModel::recordPlateTapFindScore,
                                     onBack = { navController.popBackStack() },

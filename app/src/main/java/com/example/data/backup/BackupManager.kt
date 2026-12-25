@@ -6,6 +6,7 @@ import com.example.data.local.QuestionEntity
 import com.example.data.local.QuizAnswerEntity
 import com.example.data.local.QuizSessionEntity
 import com.example.data.local.StudyActivityEntity
+import com.example.data.preferences.RotationMode
 import com.example.data.preferences.UserPreferences
 import com.example.ui.theme.ThemeMode
 import org.json.JSONArray
@@ -87,6 +88,7 @@ object BackupSerializer {
 
         val prefsObj = JSONObject().apply {
             put("themeMode", preferences.themeMode.name)
+            put("rotationMode", preferences.rotationMode.name)
             put("strictOfflineMode", preferences.strictOfflineMode)
             put("immediateFeedbackDefault", preferences.immediateFeedbackDefault)
             put("timedExamDefault", preferences.timedExamDefault)
@@ -206,6 +208,8 @@ object BackupSerializer {
         val prefsObj = root.optJSONObject("preferences") ?: JSONObject()
         val themeStr = prefsObj.optString("themeMode", ThemeMode.DARK.name)
         val themeMode = ThemeMode.entries.firstOrNull { it.name == themeStr } ?: ThemeMode.DARK
+        val rotStr = prefsObj.optString("rotationMode", RotationMode.AUTO.name)
+        val rotationMode = RotationMode.entries.firstOrNull { it.name == rotStr } ?: RotationMode.AUTO
         val acsIds = mutableSetOf<String>()
         val acsArr = prefsObj.optJSONArray("checkedAcsIds")
         if (acsArr != null) {
@@ -216,6 +220,7 @@ object BackupSerializer {
         }
         val prefs = UserPreferences(
             themeMode = themeMode,
+            rotationMode = rotationMode,
             strictOfflineMode = prefsObj.optBoolean("strictOfflineMode", true),
             immediateFeedbackDefault = prefsObj.optBoolean("immediateFeedbackDefault", true),
             timedExamDefault = prefsObj.optBoolean("timedExamDefault", true),

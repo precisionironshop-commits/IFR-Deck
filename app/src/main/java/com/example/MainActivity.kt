@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.IfrDeckApp
@@ -26,6 +27,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val dashboard by viewModel.dashboardState.collectAsStateWithLifecycle()
+            val targetOrientation = dashboard.preferences.rotationMode.orientationConst
+            LaunchedEffect(targetOrientation) {
+                if (requestedOrientation != targetOrientation) {
+                    requestedOrientation = targetOrientation
+                }
+            }
             IfrDeckTheme(themeMode = dashboard.preferences.themeMode) {
                 IfrDeckApp(
                     viewModel = viewModel,

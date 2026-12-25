@@ -12,6 +12,7 @@ import com.example.data.local.QuizSessionEntity
 import com.example.data.local.StudyActivityEntity
 import com.example.data.local.StudyPackEntity
 import com.example.data.preferences.PreferencesManager
+import com.example.data.preferences.RotationMode
 import com.example.data.preferences.UserPreferences
 import com.example.data.repository.CardRating
 import com.example.data.repository.IfrRepository
@@ -603,6 +604,23 @@ class MainViewModel(
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { preferencesManager.setThemeMode(mode) }
+    }
+
+    fun setRotationMode(mode: RotationMode) {
+        viewModelScope.launch {
+            preferencesManager.setRotationMode(mode)
+            val label = when (mode) {
+                RotationMode.AUTO -> "Auto-rotate enabled"
+                RotationMode.PORTRAIT -> "Locked to portrait"
+                RotationMode.LANDSCAPE -> "Locked to landscape"
+            }
+            showStatus(label)
+        }
+    }
+
+    fun cycleRotationMode() {
+        val next = dashboardState.value.preferences.rotationMode.next()
+        setRotationMode(next)
     }
 
     fun setStrictOfflineMode(enabled: Boolean) {
