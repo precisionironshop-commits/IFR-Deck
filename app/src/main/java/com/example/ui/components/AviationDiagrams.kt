@@ -264,23 +264,17 @@ private fun VorCdiDiagram() {
             )
         }
 
-        // 5-dot CDI scale (2° per dot)
-        val dotSpacing = r * 0.14f
-        for (i in -4..4) {
+        // 5-dot CDI scale (2° per dot, ±10° full scale)
+        val dotSpacing = r * 0.145f
+        for (i in -5..5) {
             if (i == 0) {
                 drawCircle(color = Color.White, radius = 9f, center = Offset(cx, cy), style = Stroke(3f))
-            } else if (i % 2 == 0 || i == -1 || i == 1 || i == -3 || i == 3) {
-                if (i == -4 || i == -2 || i == 2 || i == 4) {
-                    drawCircle(color = Color(0xFF94A3B8), radius = 4f, center = Offset(cx + i * dotSpacing, cy))
-                }
+            } else {
+                drawCircle(color = Color(0xFF94A3B8), radius = 3.5f, center = Offset(cx + i * dotSpacing, cy))
             }
         }
-        // Extra dots so 5 each side feel crisp
-        for (i in listOf(-5, -3, -1, 1, 3, 5)) {
-            drawCircle(color = Color(0xFF64748B), radius = 2.5f, center = Offset(cx + i * (dotSpacing * 0.5f), cy))
-        }
 
-        // CDI Needle deflected 2 dots LEFT
+        // CDI Needle deflected 2 dots LEFT (4° off course)
         val needleX = cx - dotSpacing * 2f
         drawLine(
             color = CautionAmber,

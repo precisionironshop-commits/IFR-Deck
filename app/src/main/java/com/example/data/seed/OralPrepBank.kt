@@ -137,7 +137,7 @@ object OralPrepBank {
                     prompt = "2. As you enter the hold, what is your mandatory non-radar radio report?",
                     modelAnswer = "Report the time and altitude upon reaching the holding fix (e.g., 'XYZ at 1814, 6,000 feet, entering hold'). Also report when leaving the holding fix!",
                     referenceTag = "AIM 5-3-3(a)",
-                    followUpTrap = "Trap: Use the MARVELOUS VFR C500 mnemonic for mandatory reports (Missed approach, Airspeed change >10 kt or 5% [whichever is greater], Reaching holding fix, VFR-on-top alt change, ETA change >2 min domestic non-radar / >3 min NAT, Leaving holding fix, Outer marker/FAF inbound non-radar, Unforecast weather, Safety of flight, Vacating altitude, Final approach fix, Radio/nav failure, Compulsory reporting points, unable 500 fpm climb/descent [radar & non-radar]).",
+                    followUpTrap = "Trap: Use the MARVELOUS VFR C500 mnemonic for mandatory reports (Missed approach, Airspeed change >10 kt or 5% [whichever is greater], Reaching holding fix, VFR-on-top alt change, ETA change >2 min domestic non-radar / ≥3 min NAT, Leaving holding fix, Outer marker/FAF inbound non-radar, Unforecast weather, Safety of flight, Vacating altitude, Final approach fix, Radio/nav failure, Compulsory reporting points, unable 500 fpm climb/descent [radar & non-radar]).",
                 ),
                 OralQuestion(
                     prompt = "3. How long are your outbound legs at 5,000 ft MSL?",

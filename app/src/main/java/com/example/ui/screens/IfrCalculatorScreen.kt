@@ -299,7 +299,7 @@ private fun ColdTempTab() {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = "Always advise ATC when adding a cold-temperature correction to an assigned intermediate segment altitude (AIM 7-3-4). Reference official Cold Temperature Airports table in the TPP.",
+                    text = "Always advise ATC when adding a cold-temperature correction to any affected approach segment EXCEPT the final approach segment (AIM 7-3-4). Reference official Cold Temperature Airports in the TPP.",
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                     modifier = Modifier.padding(10.dp),

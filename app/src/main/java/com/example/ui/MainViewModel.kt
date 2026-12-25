@@ -257,11 +257,16 @@ class MainViewModel(
             QuizMode.BOOKMARKED -> "Bookmarked Questions"
         }
 
+        val optionOrders = selected.associate { q ->
+            q.id to listOf(0, 1, 2, 3).shuffled()
+        }
+
         _activeQuiz.value = ActiveQuizState(
             mode = mode,
             title = title,
             categoryFilter = category?.id ?: "",
             questions = selected,
+            optionOrders = optionOrders,
             immediateFeedback = useImmediate,
             isTimed = useTimed,
             elapsedSeconds = 0,

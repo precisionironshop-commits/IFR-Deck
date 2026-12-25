@@ -87,6 +87,10 @@ internal fun realPlateDrawableRes(plateId: String): Int? = when (plateId) {
     "plate_vor_a_circle" -> R.drawable.plate_vor_a_circle
     "plate_sid_valley2" -> R.drawable.plate_sid_valley2
     "plate_star_metro3" -> R.drawable.plate_star_metro3
+    "plate_lda_dca_19" -> R.drawable.plate_lda_dca_19
+    "plate_locdme_ase_e" -> R.drawable.plate_locdme_ase_e
+    "plate_ils_cat23_den_34l" -> R.drawable.plate_ils_cat23_den_34l
+    "plate_rnav_rnp_jac_19" -> R.drawable.plate_rnav_rnp_jac_19
     else -> null
 }
 

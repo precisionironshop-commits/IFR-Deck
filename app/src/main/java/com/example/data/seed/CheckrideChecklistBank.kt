@@ -226,7 +226,7 @@ object CheckrideChecklistBank {
                 "If IMC — Squawk 7600 and fly:",
                 "Route: Assigned → Vectored → Expected → Filed (AVE F)",
                 "Altitude (highest): Minimum IFR · Expected · Assigned (MEA)",
-                "Leave clearance limit: At EFC if issued, else flight-plan ETA.",
+                "Leave clearance limit: At EFC if issued; else at ETA (if IAF) or immediately proceed to an IAF for approach at ETA (if not IAF).",
             ),
         ),
         CheatSheetEntry(
@@ -301,7 +301,7 @@ object CheckrideChecklistBank {
             lines = listOf(
                 "M Missed approach · A Airspeed change >5% or 10 kt (greater)",
                 "R Reaching holding fix · V VFR-on-top altitude change",
-                "E ETA change >2 min (>3 min oceanic) · L Leaving hold",
+                "E ETA change >2 min (≥3 min NAT non-radar) · L Leaving hold",
                 "O Outer marker / FAF inbound (non-radar) · U Unforecast wx",
                 "S Safety of flight · V Vacating altitude · F Final (non-radar)",
                 "R Radio/nav failure · C Compulsory pts · 500 Unable 500 fpm (all IFR)",

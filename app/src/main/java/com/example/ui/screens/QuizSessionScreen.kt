@@ -374,11 +374,14 @@ fun QuizSessionScreen(
                     AviationDiagramCard(diagramType = question.diagramType)
                 }
 
-                // Options A - D
+                // Options A - D (randomized order per session, mapped back to canonical index)
                 val optionLabels = listOf("A", "B", "C", "D")
-                question.options().forEachIndexed { idx, optionText ->
-                    val isSelected = selectedIndex == idx
-                    val isCorrect = idx == question.correctIndex
+                val allOptions = question.options()
+                val displayOrder = quiz.optionOrders[question.id] ?: allOptions.indices.toList()
+                displayOrder.forEachIndexed { displayIdx, canonicalIdx ->
+                    val optionText = allOptions.getOrNull(canonicalIdx) ?: return@forEachIndexed
+                    val isSelected = selectedIndex == canonicalIdx
+                    val isCorrect = canonicalIdx == question.correctIndex
 
                     val containerColor = when {
                         showFeedback && isCorrect -> ext.successContainer
@@ -411,8 +414,8 @@ fun QuizSessionScreen(
                             .fillMaxWidth()
                             .border(width = if (isSelected || (showFeedback && isCorrect)) 1.5.dp else 1.dp, color = borderColor, shape = RoundedCornerShape(16.dp))
                             .clip(RoundedCornerShape(16.dp))
-                            .clickable(enabled = !showFeedback) { onSelectAnswer(question.id, idx) }
-                            .testTag("quiz_option_$idx"),
+                            .clickable(enabled = !showFeedback) { onSelectAnswer(question.id, canonicalIdx) }
+                            .testTag("quiz_option_$displayIdx"),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
@@ -424,7 +427,7 @@ fun QuizSessionScreen(
                                 modifier = Modifier.size(30.dp).clip(CircleShape).background(badgeColor),
                             ) {
                                 Text(
-                                    text = optionLabels[idx],
+                                    text = optionLabels.getOrElse(displayIdx) { "?" },
                                     style = MonoCodeStyle.copy(fontWeight = FontWeight.Bold),
                                     color = badgeTextColor,
                                 )

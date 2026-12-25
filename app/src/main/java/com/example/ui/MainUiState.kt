@@ -100,6 +100,7 @@ data class ActiveQuizState(
     val questions: List<QuestionEntity>,
     val currentIndex: Int = 0,
     val answers: Map<String, Int> = emptyMap(),
+    val optionOrders: Map<String, List<Int>> = emptyMap(),
     val flaggedIds: Set<String> = emptySet(),
     val immediateFeedback: Boolean = true,
     val isTimed: Boolean = false,

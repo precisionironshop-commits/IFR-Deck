@@ -90,7 +90,7 @@ object ProcedurePlateExtraBank {
                     id = "hs_cold_icon",
                     badge = "1",
                     title = "Cold-Temp Snowflake (❄ -11°C)",
-                    detail = "When surface temp at Missoula is -11°C or colder, apply AIM 7-3-1 ICAO cold-temperature altitude corrections to affected segments and advise ATC.",
+                    detail = "When surface temp at Missoula is -11°C or colder, apply AIM 7-3-1 / 7-3-4 ICAO cold-temperature altitude corrections to affected segments and advise ATC (except on the final approach segment).",
                     faaTip = "True altitude is LOWER than indicated in extreme cold — 'High to Low, Look Out Below.'",
                     normX = 0.09f,
                     normY = 0.16f,

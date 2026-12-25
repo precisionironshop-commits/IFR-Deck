@@ -96,13 +96,13 @@ object PlateInteractiveData {
             "plate_loc_bc_09" -> listOf(
                 PlateExploreItem("ex_bc_strip", PlateSection.BRIEFING, "I-RDD Freq & DME Req.", plate.frequencyLine + " · DME required.", "Tune I-RDD 108.7 (Chan 24). Note: Use I-RDD DME when on the localizer course.", NormalizedRect(0.04f, 0.065f, 0.39f, 0.115f)),
                 PlateExploreItem("ex_bc_arc", PlateSection.PLAN, "RDD 17 DME Arc & Lead Radials", "FOLDS and GARSA (IAFs) join the RDD 17 DME arc at 5,900' to WYSKI (I-RDD 15.9). Lead radials LR-334 & LR-349.", "Roll onto the 166° inbound course smoothly when crossing the lead radial.", NormalizedRect(0.18f, 0.20f, 0.92f, 0.38f)),
-                PlateExploreItem("ex_bc_msa", PlateSection.PLAN, "4-Sector MSA (RDD 25 NM)", "6600° N · 8100° E · 4800° S · 8200° W — reflects surrounding Sierra/Cascade terrain.", "Always verify which quadrant you're in relative to RDD VORTAC.", NormalizedRect(0.05f, 0.48f, 0.22f, 0.60f)),
+                PlateExploreItem("ex_bc_msa", PlateSection.PLAN, "4-Sector MSA (RDD 25 NM)", "6600' N · 8100' E · 4800' S · 8200' W — reflects surrounding Sierra/Cascade terrain.", "Always verify which quadrant you're in relative to RDD VORTAC.", NormalizedRect(0.05f, 0.48f, 0.22f, 0.60f)),
                 PlateExploreItem("ex_bc_alt", PlateSection.PLAN, "Alternate Missed Apch Fix", "REDDING VORTAC (114.35, Chan 90Y) on R-175 serves as the alternate missed holding fix.", "Primary missed climbs to 2000, left turn to 5000 hdg 015° to ITMOR (RDD 12 DME).", NormalizedRect(0.76f, 0.56f, 0.95f, 0.685f)),
                 PlateExploreItem("ex_bc_prof", PlateSection.PROFILE, "BACK COURSE Warnings", "'Disregard glideslope indications.' and 'Localizer back course unusable inside 2.0 DME above 2000.'", "Standard CDI reverses sensing inbound — fly AWAY from the deflected needle.", NormalizedRect(0.33f, 0.685f, 0.95f, 0.86f)),
                 PlateExploreItem("ex_bc_mins", PlateSection.MINIMUMS, "Minimums Table", plate.minimumsLine, "Circling Rwy 13 is NA at night per the briefing notes.", NormalizedRect(0.33f, 0.86f, 0.95f, 0.935f)),
             )
             "plate_rnav_cold_32" -> listOf(
-                PlateExploreItem("ex_cold_flag", PlateSection.BRIEFING, "Cold-Temp Snowflake (❄ -11°C)", "When Missoula surface temp is -11°C or colder, apply AIM 7-3-1 ICAO cold-temp altitude corrections and advise ATC.", "'High to Low, Look Out Below' — true altitude is lower than indicated.", NormalizedRect(0.04f, 0.145f, 0.13f, 0.18f)),
+                PlateExploreItem("ex_cold_flag", PlateSection.BRIEFING, "Cold-Temp Snowflake (❄ -11°C)", "When Missoula surface temp is -11°C or colder, apply AIM 7-3-1 / 7-3-4 ICAO cold-temp altitude corrections and advise ATC (all corrected segments except final).", "'High to Low, Look Out Below' — true altitude is lower than indicated.", NormalizedRect(0.04f, 0.145f, 0.13f, 0.18f)),
                 PlateExploreItem("ex_cold_missed", PlateSection.BRIEFING, "200K Cap & 325'/NM Climb", "(Do not exceed 200K until CINON) Climb to 12000 via CINON→TUSEE→JENKI. Requires 325 ft/NM to 7,700'!", "If unable to meet 325'/NM, you MUST use the higher † LPV DA (4229-4).", NormalizedRect(0.58f, 0.11f, 0.95f, 0.18f)),
                 PlateExploreItem("ex_cold_msa", PlateSection.PLAN, "Mountain MSA: 11,000'", "25 NM MSA centered on RW12 is 11,000' MSL — surrounded by rugged Montana peaks (shaded contours).", "Also note 'Procedure NA' arrival restrictions at CHARL, RIVAL, and JENKI.", NormalizedRect(0.78f, 0.33f, 0.94f, 0.44f)),
                 PlateExploreItem("ex_cold_prof", PlateSection.PROFILE, "Profile & BEGPE Step-Down", "ODIRE 9400 → CALIP 7000 → SUPPY (FAF) 6200 → BEGPE (5 NM to RW12) *4840 → *1.2 NM → RW12.", "Check density altitude and true airspeed — Missoula TDZE is 3,200' MSL.", NormalizedRect(0.33f, 0.635f, 0.95f, 0.795f)),
@@ -136,7 +136,7 @@ object PlateInteractiveData {
                 PlateExploreItem("ex_enr_knots", PlateSection.PLAN, "KNOTS (Compulsory ▲ + MRA)", "Solid black triangle = mandatory report in non-radar without request. 'R 6500' = Minimum Reception Altitude.", "Open/hollow triangles (△) are on-request reporting points only.", NormalizedRect(0.64f, 0.32f, 0.80f, 0.47f)),
                 PlateExploreItem("ex_enr_troute", PlateSection.PLAN, "T270 RNAV Tango Route", "Blue T-routes are GPS/RNAV low-altitude airways published independently of VOR reception.", "T-routes are especially valuable where ground VORs are decommissioned or shadowed.", NormalizedRect(0.32f, 0.47f, 0.72f, 0.55f)),
             )
-            else -> emptyList()
+            else -> PlateInteractiveAdvData.exploreItems(plate)
         }
     }
 
@@ -167,7 +167,7 @@ object PlateInteractiveData {
             TapFindTask("tf_bc_4", "Tap the RDD 17 DME arc on the Plan View.", NormalizedRect(0.18f, 0.20f, 0.92f, 0.38f), "RDD 17 DME Arc", "5,900' arc feeding WYSKI (I-RDD 15.9); remember to use I-RDD DME inbound.", "DME Arc"),
         )
         "plate_rnav_cold_32" -> listOf(
-            TapFindTask("tf_cold_1", "Tap the Cold-Temp Snowflake icon (-11°C).", NormalizedRect(0.04f, 0.145f, 0.13f, 0.18f), "❄ -11°C Snowflake", "Below -11°C, apply AIM 7-3-1 corrections to affected altitudes and advise ATC.", "AIM 7-3-1"),
+            TapFindTask("tf_cold_1", "Tap the Cold-Temp Snowflake icon (-11°C).", NormalizedRect(0.04f, 0.145f, 0.13f, 0.18f), "❄ -11°C Snowflake", "Below -11°C, apply AIM 7-3-1 / 7-3-4 corrections and advise ATC (all corrected segments except final).", "AIM 7-3-4"),
             TapFindTask("tf_cold_2", "Tap the missed approach box showing the 200K cap & 325'/NM climb.", NormalizedRect(0.58f, 0.11f, 0.95f, 0.18f), "325'/NM · 200K Cap", "Missing this climb gradient forces use of the much higher † LPV DA (4229-4).", "Missed Approach"),
             TapFindTask("tf_cold_3", "Tap the 11,000' mountain MSA circle.", NormalizedRect(0.78f, 0.33f, 0.94f, 0.44f), "MSA 11000'", "High surrounding Montana peaks drive the 25 NM MSA to 11,000' MSL.", "MSA Circle"),
             TapFindTask("tf_cold_4", "Tap the dual LPV DA rows (3400/24 vs 4229-4).", NormalizedRect(0.33f, 0.812f, 0.95f, 0.868f), "Dual LPV DA", "829-foot jump if unable to meet the 325 ft/NM missed approach climb gradient!", "Minimums Table"),
@@ -194,7 +194,7 @@ object PlateInteractiveData {
             TapFindTask("tf_enr_3", "Tap the compulsory reporting point triangle at KNOTS.", NormalizedRect(0.64f, 0.31f, 0.80f, 0.46f), "Solid ▲ KNOTS", "Solid triangle = mandatory position report in non-radar without request; R 6500 = MRA.", "Enroute Symbology"),
             TapFindTask("tf_enr_4", "Tap the Grid OROCA ('72').", NormalizedRect(0.09f, 0.44f, 0.28f, 0.58f), "OROCA 7,200'", "Off-route obstacle clearance ONLY — does NOT guarantee nav or comm reception.", "Enroute Legend"),
         )
-        else -> emptyList()
+        else -> PlateInteractiveAdvData.tapFindTasks(plate)
     }
 
     fun briefSteps(plate: ProcedurePlate): List<BriefStep> = listOf(

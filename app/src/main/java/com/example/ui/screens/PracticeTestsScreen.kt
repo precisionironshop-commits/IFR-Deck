@@ -159,7 +159,7 @@ fun PracticeTestsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 val maxCount = state.questions.size.coerceAtLeast(10)
-                                val options = listOf(10, 20, 40, maxCount).distinct().sorted()
+                                val options = listOf(10, 20, 40, 60, maxCount).filter { it <= maxCount }.distinct().sorted()
                                 options.forEach { count ->
                                     val label = if (count == maxCount) "All ($count)" else "$count Q"
                                     FilterChip(

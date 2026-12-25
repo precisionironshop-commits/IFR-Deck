@@ -395,5 +395,5 @@ object ProcedurePlateBank {
                 ),
             ),
         ),
-    ) + ProcedurePlateExtraBank.extraPlates
+    ) + ProcedurePlateExtraBank.extraPlates + ProcedurePlateAdvBank.advPlates
 }

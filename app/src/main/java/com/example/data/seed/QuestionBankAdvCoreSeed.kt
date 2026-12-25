@@ -384,7 +384,7 @@ object QuestionBankAdvCoreSeed {
             optionC = "Cloud slope index is 1.34",
             optionD = "Snow level is 13,400 ft MSL",
             correctIndex = 0,
-            explanation = "Per AC 00-45H, SLPxxx encodes sea-level pressure in tenths of a hectopascal (millibar): add leading '10' if the first digit is 0–5 (134 → 1013.4 hPa), or leading '9' if 6–9 (982 → 998.2 hPa).",
+            explanation = "Per FMH-1 / AC 00-45H, SLPxxx encodes sea-level pressure in tenths of a hectopascal (millibar): add leading '10' for 000–499 (134 → 1013.4 hPa), or leading '9' for 500–999 (982 → 998.2 hPa).",
             faaReference = "AC 00-45H",
             difficulty = 2,
             acsCode = "IR.I.B.K2",
