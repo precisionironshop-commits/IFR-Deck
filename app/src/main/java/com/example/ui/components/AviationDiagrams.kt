@@ -128,30 +128,31 @@ private fun HoldingEntryDiagram() {
         val cy = size.height * 0.56f
         val r = minOf(size.width * 0.25f, size.height * 0.40f)
 
-        // Sector wedges for standard right-hand hold inbound 270° (fix centered, east/outbound right)
-        // Canvas 0° = East (3 o'clock), clockwise.
-        // Teardrop (heading 020–090 -> arriving from SW/WSW): drawn on the upper-right 70° sector of outbound
+        // Sector wedges for standard right-hand hold inbound 270° (fix centered, east/outbound right, oval north).
+        // Canvas 0° = East (3 o'clock), clockwise. Wedges show where aircraft arrives FROM toward the fix:
+        // arrivalCanvasAngle = (heading + 180) - 90 = heading + 90.
+        // Teardrop (heading 020–090 -> arriving from SW/W): lower-left 70° sector (110°..180°)
         drawArc(
             color = CautionAmber.copy(alpha = 0.22f),
-            startAngle = -70f,
+            startAngle = 110f,
             sweepAngle = 70f,
             useCenter = true,
             topLeft = Offset(cx - r, cy - r),
             size = Size(r * 2, r * 2),
         )
-        // Parallel (heading 090–200): lower-right 110° sector
+        // Parallel (heading 090–200 -> arriving from W/NW/NNE): upper-left 110° sector (180°..290°)
         drawArc(
             color = PfdCyan.copy(alpha = 0.20f),
-            startAngle = 0f,
+            startAngle = 180f,
             sweepAngle = 110f,
             useCenter = true,
             topLeft = Offset(cx - r, cy - r),
             size = Size(r * 2, r * 2),
         )
-        // Direct (heading 200–020): left/top 180° sector
+        // Direct (heading 200–020 -> arriving from NNE/E/SSW): right 180° sector (-70°..110°)
         drawArc(
             color = IfrEmerald.copy(alpha = 0.16f),
-            startAngle = 110f,
+            startAngle = -70f,
             sweepAngle = 180f,
             useCenter = true,
             topLeft = Offset(cx - r, cy - r),
@@ -188,6 +189,13 @@ private fun HoldingEntryDiagram() {
             strokeWidth = 2.5f,
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)),
         )
+        drawLine(
+            color = grid,
+            start = Offset(cx, cy),
+            end = Offset(cx - r, cy),
+            strokeWidth = 2.5f,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)),
+        )
         // Fix dot
         drawCircle(color = Color.White, radius = 7f, center = Offset(cx, cy))
         drawCircle(color = PfdCyan, radius = 4f, center = Offset(cx, cy))
@@ -212,17 +220,19 @@ private fun HoldingEntryDiagram() {
         drawContext.canvas.nativeCanvas.drawText("090° OUT →", cx + trackW * 0.55f, cy - trackH - 10f, paint)
 
         paint.configureLabel(amberInt, 26f, android.graphics.Paint.Align.LEFT)
-        drawContext.canvas.nativeCanvas.drawText("● Teardrop (70°)", lx - 24f, size.height * 0.30f, paint)
+        drawContext.canvas.nativeCanvas.drawText("● Teardrop (70°)", lx - 24f, size.height * 0.24f, paint)
         paint.configureLabel(textCol, 22f, android.graphics.Paint.Align.LEFT)
-        drawContext.canvas.nativeCanvas.drawText("   Hdg 020°–090°", lx - 24f, size.height * 0.42f, paint)
+        drawContext.canvas.nativeCanvas.drawText("   Hdg 020°–090°", lx - 24f, size.height * 0.36f, paint)
 
         paint.configureLabel(cyanInt, 26f, android.graphics.Paint.Align.LEFT)
-        drawContext.canvas.nativeCanvas.drawText("● Parallel (110°)", lx - 24f, size.height * 0.58f, paint)
+        drawContext.canvas.nativeCanvas.drawText("● Parallel (110°)", lx - 24f, size.height * 0.52f, paint)
         paint.configureLabel(textCol, 22f, android.graphics.Paint.Align.LEFT)
-        drawContext.canvas.nativeCanvas.drawText("   Hdg 090°–200°", lx - 24f, size.height * 0.70f, paint)
+        drawContext.canvas.nativeCanvas.drawText("   Hdg 090°–200°", lx - 24f, size.height * 0.64f, paint)
 
         paint.configureLabel(greenInt, 26f, android.graphics.Paint.Align.LEFT)
-        drawContext.canvas.nativeCanvas.drawText("● Direct (180°)", lx - 24f, size.height * 0.86f, paint)
+        drawContext.canvas.nativeCanvas.drawText("● Direct (180°)", lx - 24f, size.height * 0.80f, paint)
+        paint.configureLabel(textCol, 22f, android.graphics.Paint.Align.LEFT)
+        drawContext.canvas.nativeCanvas.drawText("   Hdg 200°–020°", lx - 24f, size.height * 0.92f, paint)
     }
 }
 

@@ -3,6 +3,8 @@ package com.example.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.backup.BackupSerializer
+import com.example.data.backup.IfrBackupPayload
 import com.example.data.local.FlashcardEntity
 import com.example.data.local.PlateProgressEntity
 import com.example.data.local.QuestionEntity
@@ -39,7 +41,6 @@ class MainViewModel(
     private val _activeQuiz = MutableStateFlow<ActiveQuizState?>(null)
     private val _activeDeck = MutableStateFlow<ActiveDeckState?>(null)
     private val _selectedPlate = MutableStateFlow<ProcedurePlate?>(null)
-    private val _activePlateQuiz = MutableStateFlow<ActivePlateQuizState?>(null)
     private val _selectedSessionDetail = MutableStateFlow<SessionDetail?>(null)
     private val _selectedCardFilter = MutableStateFlow(FlashcardFilter.ALL)
     private val _statusMessage = MutableStateFlow<VerificationBanner?>(null)
@@ -79,7 +80,6 @@ class MainViewModel(
     val activeQuiz: StateFlow<ActiveQuizState?> = _activeQuiz
     val activeDeck: StateFlow<ActiveDeckState?> = _activeDeck
     val selectedPlate: StateFlow<ProcedurePlate?> = _selectedPlate
-    val activePlateQuiz: StateFlow<ActivePlateQuizState?> = _activePlateQuiz
     val selectedSessionDetail: StateFlow<SessionDetail?> = _selectedSessionDetail
     val selectedCardFilter: StateFlow<FlashcardFilter> = _selectedCardFilter
     val statusMessage: StateFlow<VerificationBanner?> = _statusMessage
@@ -553,49 +553,45 @@ class MainViewModel(
         viewModelScope.launch { repository.markPlateStudied(plateId) }
     }
 
-    fun startPlateQuiz(plate: ProcedurePlate, blindMode: Boolean = false) {
-        _selectedPlate.value = plate
-        _activePlateQuiz.value = ActivePlateQuizState(plate = plate, blindMode = blindMode)
+    fun recordPlateTapFindScore(plateId: String, correct: Int, total: Int) {
+        viewModelScope.launch { repository.recordPlateQuizScore(plateId, correct, total) }
     }
 
-    fun selectPlateQuizAnswer(questionId: String, optionIndex: Int) {
-        _activePlateQuiz.update { state ->
-            if (state == null || state.answers.containsKey(questionId)) state
-            else state.copy(answers = state.answers + (questionId to optionIndex))
-        }
+    // ==================== CHECKRIDE ACS CHECKLIST ====================
+
+    fun toggleAcsChecklistItem(itemId: String) {
+        viewModelScope.launch { preferencesManager.toggleAcsItem(itemId) }
     }
 
-    fun nextPlateQuestion() {
-        _activePlateQuiz.update { state ->
-            if (state == null || state.currentIndex >= state.plate.questions.lastIndex) state
-            else state.copy(currentIndex = state.currentIndex + 1)
-        }
-    }
-
-    fun previousPlateQuestion() {
-        _activePlateQuiz.update { state ->
-            if (state == null || state.currentIndex <= 0) state
-            else state.copy(currentIndex = state.currentIndex - 1)
-        }
-    }
-
-    fun finishPlateQuiz() {
-        val state = _activePlateQuiz.value ?: return
-        val correct = state.plate.questions.count { q -> state.answers[q.id] == q.correctIndex }
-        val total = state.plate.questions.size
-        val pct = if (total > 0) ((correct.toFloat() / total) * 100f).roundToInt() else 0
-        _activePlateQuiz.value = state.copy(
-            isComplete = true,
-            finalCorrectCount = correct,
-            finalScorePercent = pct,
-        )
+    fun resetAcsChecklist() {
         viewModelScope.launch {
-            repository.recordPlateQuizScore(state.plate.id, correct, total)
+            preferencesManager.resetAcsChecklist()
+            showStatus("Checkride ACS checklist reset")
         }
     }
 
-    fun closePlateQuiz() {
-        _activePlateQuiz.value = null
+    // ==================== LOCAL BACKUP & RESTORE ====================
+
+    suspend fun exportBackupJson(): String {
+        return repository.exportBackupJson(dashboardState.value.preferences)
+    }
+
+    fun parseBackupJson(rawJson: String): Result<IfrBackupPayload> {
+        return BackupSerializer.decode(rawJson)
+    }
+
+    fun applyBackup(payload: IfrBackupPayload) {
+        viewModelScope.launch {
+            repository.restoreBackupPayload(payload)
+            preferencesManager.restorePreferences(payload.preferences)
+            showStatus(
+                "Backup restored: ${payload.quizSessions.size} sessions, ${payload.notesCount} notes",
+            )
+        }
+    }
+
+    fun reportStatusMessage(message: String) {
+        showStatus(message)
     }
 
     // ==================== PREFERENCES & OFFLINE ACTIONS ====================

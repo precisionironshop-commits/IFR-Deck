@@ -23,18 +23,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -58,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.seed.CheckrideChecklistBank
 import com.example.data.seed.IfrCategory
 import com.example.data.seed.ProcedurePlateBank
 import com.example.ui.AppDashboardState
@@ -90,6 +94,9 @@ fun BriefScreen(
     onOpenCalculator: () -> Unit,
     onOpenWeatherLab: () -> Unit,
     onOpenOralPrep: () -> Unit,
+    onOpenCheckrideChecklist: () -> Unit,
+    onOpenClearanceLab: () -> Unit,
+    onOpenEmergencyLab: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -402,6 +409,27 @@ fun BriefScreen(
                             modifier = Modifier.weight(1f).testTag("lab_calc"),
                         )
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        QuickActionTile(
+                            title = "CRAFT Copy",
+                            subtitle = "ATC readback lab",
+                            icon = Icons.Rounded.Radio,
+                            accentColor = cs.primary,
+                            onClick = onOpenClearanceLab,
+                            modifier = Modifier.weight(1f).testTag("lab_clearance"),
+                        )
+                        QuickActionTile(
+                            title = "IMC Failures",
+                            subtitle = "91.185 & partial panel",
+                            icon = Icons.Rounded.WarningAmber,
+                            accentColor = ext.danger,
+                            onClick = onOpenEmergencyLab,
+                            modifier = Modifier.weight(1f).testTag("lab_emergency"),
+                        )
+                    }
                     QuickActionTile(
                         title = "DPE Checkride Oral Prep",
                         subtitle = "6 multi-part scenarios with examiner traps & citations",
@@ -409,6 +437,14 @@ fun BriefScreen(
                         accentColor = cs.primary,
                         onClick = onOpenOralPrep,
                         modifier = Modifier.fillMaxWidth().testTag("lab_oral_prep"),
+                    )
+                    QuickActionTile(
+                        title = "Checkride ACS & Cheat-Sheet",
+                        subtitle = "${state.preferences.checkedAcsIds.size}/${CheckrideChecklistBank.items.size} tasks checked · key memory aids",
+                        icon = Icons.Rounded.Checklist,
+                        accentColor = ext.success,
+                        onClick = onOpenCheckrideChecklist,
+                        modifier = Modifier.fillMaxWidth().testTag("lab_checkride_checklist"),
                     )
                 }
             }

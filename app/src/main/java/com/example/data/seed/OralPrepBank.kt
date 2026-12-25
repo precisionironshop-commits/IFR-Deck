@@ -52,13 +52,13 @@ object OralPrepBank {
                 OralQuestion(
                     prompt = "1. Which route do you fly?",
                     modelAnswer = "AVE-F in priority order: Assigned route (V45), Vectored (if being vectored, direct to fix/route specified), Expected (if previously given), then Filed.",
-                    referenceTag = "14 CFR §91.185(c)(2)",
+                    referenceTag = "14 CFR §91.185(c)(1)",
                     followUpTrap = "Trap: If you're currently on a radar vector when comms fail, do NOT immediately turn back to your original airway — fly direct from where you are to the fix/route specified in the vector clearance.",
                 ),
                 OralQuestion(
                     prompt = "2. Which altitude do you fly after 10 minutes?",
                     modelAnswer = "MEA — the HIGHEST of: Minimum Enroute Altitude (or MOCA if within 22 NM of VOR), Expected altitude (8,000 ft once 10 minutes have elapsed), or Assigned altitude (6,000 ft).",
-                    referenceTag = "14 CFR §91.185(c)(1)",
+                    referenceTag = "14 CFR §91.185(c)(2)",
                     followUpTrap = "Trap: You fly 8,000 ft only for the route segment where it applies — if an upcoming segment has an MEA of 9,000 ft, you climb to 9,000 ft at the boundary.",
                 ),
                 OralQuestion(
@@ -105,7 +105,7 @@ object OralPrepBank {
                     prompt = "1. Can you descend all the way to touchdown?",
                     modelAnswer = "No! With only the approach lights in sight (no red terminating or red side row bars), you may ONLY descend to 100 ft above TDZE. Unless the runway environment (threshold, markings, lights, VGSI, TDZ, etc.) becomes clearly visible by 100 ft above TDZE, you must go missed.",
                     referenceTag = "14 CFR §91.175(c)(3)(i)",
-                    followUpTrap = "Trap: Red terminating bars or red side row bars (available on ALSF-1/ALSF-2) let you continue below 100 ft AGL.",
+                    followUpTrap = "Trap: Red terminating bars or red side row bars (available on ALSF-1/ALSF-2) let you continue below 100 ft above TDZE.",
                 ),
                 OralQuestion(
                     prompt = "2. On a non-precision approach, you have a GPS-derived VDP at 1.2 NM from the runway. What does that mean?",
@@ -129,19 +129,19 @@ object OralPrepBank {
             questions = listOf(
                 OralQuestion(
                     prompt = "1. What is your inbound course, turn direction, and recommended entry?",
-                    modelAnswer = "Holding on the 310 radial puts the inbound course at 130° TO the VOR with LEFT turns. By AIM 5-3-8 heading sectors for left turns: Teardrop is 240°–310° (70°), Parallel is 310°–060° (110°), and Direct is 060°–240° (180°). Heading 090° places you cleanly in the Direct sector — cross the fix and turn left to 310° outbound.",
+                    modelAnswer = "Holding on the 310 radial puts the inbound course at 130° TO the VOR with LEFT turns. By AIM 5-3-8 heading sectors for left turns: Teardrop is 310°–020° (70°), Parallel is 200°–310° (110°), and Direct is 020°–200° (180°). Heading 090° places you cleanly in the Direct sector — cross the fix and turn left to 310° outbound.",
                     referenceTag = "AIM 5-3-8",
                     followUpTrap = "Trap: Speed limit below 6,000 ft MSL is 200 KIAS; 6,001–14,000 ft is 230 KIAS; above 14,000 ft is 265 KIAS (civilian).",
                 ),
                 OralQuestion(
                     prompt = "2. As you enter the hold, what is your mandatory non-radar radio report?",
                     modelAnswer = "Report the time and altitude upon reaching the holding fix (e.g., 'XYZ at 1814, 6,000 feet, entering hold'). Also report when leaving the holding fix!",
-                    referenceTag = "AIM 5-3-3(a)(1)",
-                    followUpTrap = "Trap: Use the MARVELOUS VFR C500 mnemonic for all mandatory non-radar reports (Missed approach, Airspeed change ±10 kt/5%, Reaching holding fix, VFR-on-top alt change, ETA change >2 min domestic / 3 min NAT, Leaving holding fix, Outer/FAF inbound, Unforecast weather, Safety of flight, Vacating altitude, Final approach fix, Radio/nav failure, Compulsory reporting points, 500 fpm climb/descent incapable).",
+                    referenceTag = "AIM 5-3-3(a)",
+                    followUpTrap = "Trap: Use the MARVELOUS VFR C500 mnemonic for mandatory reports (Missed approach, Airspeed change >10 kt or 5% [whichever is greater], Reaching holding fix, VFR-on-top alt change, ETA change >2 min domestic non-radar / >3 min NAT, Leaving holding fix, Outer marker/FAF inbound non-radar, Unforecast weather, Safety of flight, Vacating altitude, Final approach fix, Radio/nav failure, Compulsory reporting points, unable 500 fpm climb/descent [radar & non-radar]).",
                 ),
                 OralQuestion(
                     prompt = "3. How long are your outbound legs at 5,000 ft MSL?",
-                    modelAnswer = "1 minute outbound below 14,000 ft MSL (1.5 minutes above 14,000 ft MSL), adjusted for wind so the INBOUND leg times out to exactly 1 minute (or 1.5 minutes). Start outbound timing abeam the fix or wings level, whichever is later.",
+                    modelAnswer = "1 minute outbound at or below 14,000 ft MSL (1.5 minutes above 14,000 ft MSL), adjusted for wind so the INBOUND leg times out to exactly 1 minute (or 1.5 minutes). Start outbound timing abeam the fix or wings level, whichever is later.",
                     referenceTag = "AIM 5-3-8(j)",
                     followUpTrap = "Trap: Don't forget to reduce airspeed to holding speed within 3 minutes of ETA at the holding fix.",
                 ),

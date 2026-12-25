@@ -99,6 +99,36 @@ interface QuestionDao {
         """
     )
     suspend fun resetCategoryStats(category: String)
+
+    @Query(
+        """
+        UPDATE questions
+        SET isBookmarked = 0, timesSeen = 0, timesCorrect = 0, lastAnsweredCorrect = NULL, lastAnsweredAt = 0, userNote = ''
+        """
+    )
+    suspend fun clearAllUserState()
+
+    @Query(
+        """
+        UPDATE questions
+        SET isBookmarked = :isBookmarked,
+            timesSeen = :timesSeen,
+            timesCorrect = :timesCorrect,
+            lastAnsweredCorrect = :lastAnsweredCorrect,
+            lastAnsweredAt = :lastAnsweredAt,
+            userNote = :userNote
+        WHERE id = :id
+        """
+    )
+    suspend fun restoreStats(
+        id: String,
+        isBookmarked: Boolean,
+        timesSeen: Int,
+        timesCorrect: Int,
+        lastAnsweredCorrect: Boolean?,
+        lastAnsweredAt: Long,
+        userNote: String,
+    )
 }
 
 @Dao
@@ -160,6 +190,43 @@ interface FlashcardDao {
         """
     )
     suspend fun resetCategoryProgress(category: String)
+
+    @Query("SELECT * FROM flashcards")
+    suspend fun getAllSnapshot(): List<FlashcardEntity>
+
+    @Query(
+        """
+        UPDATE flashcards
+        SET isBookmarked = 0, repetitions = 0, intervalDays = 0, easeFactor = 2.5, dueAtMillis = 0, lastReviewedAt = 0, lastRating = 0, userNote = ''
+        """
+    )
+    suspend fun clearAllUserState()
+
+    @Query(
+        """
+        UPDATE flashcards
+        SET isBookmarked = :isBookmarked,
+            repetitions = :repetitions,
+            intervalDays = :intervalDays,
+            easeFactor = :easeFactor,
+            dueAtMillis = :dueAtMillis,
+            lastReviewedAt = :lastReviewedAt,
+            lastRating = :lastRating,
+            userNote = :userNote
+        WHERE id = :id
+        """
+    )
+    suspend fun restoreStats(
+        id: String,
+        isBookmarked: Boolean,
+        repetitions: Int,
+        intervalDays: Int,
+        easeFactor: Double,
+        dueAtMillis: Long,
+        lastReviewedAt: Long,
+        lastRating: Int,
+        userNote: String,
+    )
 }
 
 @Dao
@@ -181,6 +248,9 @@ interface QuizSessionDao {
 
     @Query("DELETE FROM quiz_sessions")
     suspend fun clearAllSessions()
+
+    @Query("SELECT * FROM quiz_sessions ORDER BY completedAt DESC")
+    suspend fun getAllSessionsSnapshot(): List<QuizSessionEntity>
 }
 
 @Dao
@@ -214,6 +284,9 @@ interface StudyActivityDao {
 
     @Query("DELETE FROM study_activity")
     suspend fun clearAll()
+
+    @Query("SELECT * FROM study_activity")
+    suspend fun getAllSnapshot(): List<StudyActivityEntity>
 }
 
 @Dao
@@ -229,4 +302,7 @@ interface PlateProgressDao {
 
     @Query("DELETE FROM plate_progress")
     suspend fun clearAll()
+
+    @Query("SELECT * FROM plate_progress")
+    suspend fun getAllSnapshot(): List<PlateProgressEntity>
 }

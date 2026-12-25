@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +29,10 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -48,19 +52,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.backup.IfrBackupPayload
 import com.example.data.local.StudyPackEntity
 import com.example.data.seed.IfrCategory
 import com.example.ui.AppDashboardState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.example.ui.components.LocalDrawableImage
 import com.example.ui.components.OfflineReadyBadge
 import com.example.ui.components.categoryAccentColor
@@ -86,11 +96,17 @@ fun OfflineScreen(
     onSetTimedExamDefault: (Boolean) -> Unit,
     onResetQuizHistory: () -> Unit,
     onResetFlashcards: () -> Unit,
+    onExportBackupJson: suspend () -> String,
+    onParseBackupJson: (String) -> Result<IfrBackupPayload>,
+    onApplyBackup: (IfrBackupPayload) -> Unit,
+    onStatusMessage: (String) -> Unit,
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
     val ext = IfrTheme.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     if (onBack != null) {
         BackHandler { onBack() }
@@ -98,6 +114,86 @@ fun OfflineScreen(
 
     var confirmResetQuizzes by remember { mutableStateOf(false) }
     var confirmResetCards by remember { mutableStateOf(false) }
+    var pendingRestore by remember { mutableStateOf<IfrBackupPayload?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val result = runCatching {
+                val json = onExportBackupJson()
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(json.toByteArray(Charsets.UTF_8))
+                    } ?: error("Unable to open destination file.")
+                }
+            }
+            if (result.isSuccess) {
+                onStatusMessage("Backup exported to device storage")
+            } else {
+                onStatusMessage("Export failed: ${result.exceptionOrNull()?.message ?: "unknown error"}")
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val readResult = runCatching {
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        ?: error("Unable to read selected file.")
+                }
+            }
+            readResult.onFailure {
+                onStatusMessage("Could not read backup file")
+            }.onSuccess { raw ->
+                onParseBackupJson(raw)
+                    .onSuccess { payload -> pendingRestore = payload }
+                    .onFailure { err -> onStatusMessage(err.message ?: "Invalid backup file") }
+            }
+        }
+    }
+
+    pendingRestore?.let { payload ->
+        val dateText = if (payload.exportedAt > 0L) {
+            SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.US).format(Date(payload.exportedAt))
+        } else {
+            "Unknown date"
+        }
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = { Text("Restore Backup?") },
+            text = {
+                Text(
+                    "From $dateText\n\n" +
+                        "• ${payload.quizSessions.size} practice sessions\n" +
+                        "• ${payload.questionStats.size} question records\n" +
+                        "• ${payload.flashcardStats.size} flashcard states\n" +
+                        "• ${payload.notesCount} personal notes\n" +
+                        "• ${payload.plateProgress.size} plate records\n" +
+                        "• ${payload.preferences.checkedAcsIds.size} ACS checklist ticks\n\n" +
+                        "This replaces your current local progress and notes.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingRestore = null
+                        onApplyBackup(payload)
+                    },
+                ) {
+                    Text("Restore", color = cs.primary)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestore = null }) { Text("Cancel") }
+            },
+        )
+    }
 
     val totalMb = String.format(Locale.US, "%.1f MB", state.totalOfflineSizeKb / 1024.0)
 
@@ -411,6 +507,81 @@ fun OfflineScreen(
                                 checked = state.preferences.timedExamDefault,
                                 onCheckedChange = onSetTimedExamDefault,
                             )
+                        }
+                    }
+                }
+            }
+
+            // Local Backup & Restore
+            item {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = cs.surfaceContainer),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, cs.outlineVariant, RoundedCornerShape(20.dp)),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Local Backup & Restore",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = cs.onSurface,
+                            )
+                            Text(
+                                text = "Save progress, personal notes, plate scores, and ACS checklist ticks as a local JSON file when switching phones.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Button(
+                                onClick = {
+                                    val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                                    exportLauncher.launch("ifr-deck-backup-$stamp.json")
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = cs.primary,
+                                    contentColor = cs.onPrimary,
+                                ),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("export_backup_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Upload,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Export")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp)
+                                    .testTag("import_backup_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Download,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Import")
+                            }
                         }
                     }
                 }

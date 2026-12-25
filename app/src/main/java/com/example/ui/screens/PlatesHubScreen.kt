@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.PlateProgressEntity
+import com.example.data.seed.PlateInteractiveData
 import com.example.data.seed.PlateKind
 import com.example.data.seed.ProcedurePlate
 import com.example.data.seed.ProcedurePlateBank
@@ -95,7 +96,7 @@ fun PlatesHubScreen(
                         color = cs.onBackground,
                     )
                     Text(
-                        text = "Approach, SID, STAR & Low Enroute charts with plate quizzes",
+                        text = "Official FAA d-TPP 2612 study charts · Not for navigation",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )
@@ -156,7 +157,7 @@ fun PlatesHubScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 ) {
                     Text(
-                        text = "Pinch to zoom any plate, tap numbered callout pins to inspect symbology, then test yourself — toggle Blind Quiz Mode inside any plate to hide peek references.",
+                        text = "8 bundled real FAA d-TPP (Cycle 2612) terminal charts plus an IFR Low Enroute L-14 diagram — offline study only, never for live navigation. Double-tap or expand fullscreen to zoom in on fine minimums.",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                         modifier = Modifier.padding(14.dp),
@@ -225,7 +226,7 @@ private fun ProcedurePlateCard(
             statusFg = cs.onPrimaryContainer
         }
         else -> {
-            statusText = "${plate.questions.size} Q"
+            statusText = "${PlateInteractiveData.tapFindTasks(plate).size} FIND"
             statusBg = cs.surfaceContainerHighest
             statusFg = cs.onSurfaceVariant
         }
@@ -309,7 +310,7 @@ private fun ProcedurePlateCard(
                         modifier = Modifier.size(14.dp),
                     )
                     Text(
-                        text = "${plate.hotspots.size} callouts · ${plate.questions.size} quiz items",
+                        text = "Explore · Tap-to-Find · 5-step brief",
                         style = MonoCodeStyle,
                         color = cs.onSurfaceVariant,
                     )

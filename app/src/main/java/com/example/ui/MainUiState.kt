@@ -9,7 +9,6 @@ import com.example.data.local.StudyPackEntity
 import com.example.data.preferences.UserPreferences
 import com.example.data.repository.SessionDetail
 import com.example.data.seed.IfrCategory
-import com.example.data.seed.ProcedurePlate
 
 enum class QuizMode(val label: String) {
     EXAM_SIM("Exam Sim"),
@@ -93,19 +92,6 @@ data class AppDashboardState(
     val totalOfflineSizeKb: Int = 0,
     val preferences: UserPreferences = UserPreferences(),
 )
-
-data class ActivePlateQuizState(
-    val plate: ProcedurePlate,
-    val blindMode: Boolean = false,
-    val currentIndex: Int = 0,
-    val answers: Map<String, Int> = emptyMap(),
-    val isComplete: Boolean = false,
-    val finalScorePercent: Int = 0,
-    val finalCorrectCount: Int = 0,
-) {
-    val currentQuestion get() = plate.questions.getOrNull(currentIndex)
-    val answeredCount get() = answers.size
-}
 
 data class ActiveQuizState(
     val mode: QuizMode,

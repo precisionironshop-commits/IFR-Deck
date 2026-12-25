@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,7 @@ data class UserPreferences(
     val timedExamDefault: Boolean = true,
     val defaultExamLength: Int = 20,
     val dailyGoalQuestions: Int = 20,
+    val checkedAcsIds: Set<String> = emptySet(),
 )
 
 class PreferencesManager(private val context: Context) {
@@ -32,6 +34,7 @@ class PreferencesManager(private val context: Context) {
         val TIMED_EXAM = booleanPreferencesKey("timed_exam_default")
         val DEFAULT_EXAM_LENGTH = intPreferencesKey("default_exam_length")
         val DAILY_GOAL_QUESTIONS = intPreferencesKey("daily_goal_questions")
+        val CHECKED_ACS_IDS = stringSetPreferencesKey("checked_acs_ids")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -44,6 +47,7 @@ class PreferencesManager(private val context: Context) {
             timedExamDefault = prefs[Keys.TIMED_EXAM] ?: true,
             defaultExamLength = prefs[Keys.DEFAULT_EXAM_LENGTH] ?: 20,
             dailyGoalQuestions = prefs[Keys.DAILY_GOAL_QUESTIONS] ?: 20,
+            checkedAcsIds = prefs[Keys.CHECKED_ACS_IDS] ?: emptySet(),
         )
     }
 
@@ -69,5 +73,31 @@ class PreferencesManager(private val context: Context) {
 
     suspend fun setDailyGoalQuestions(goal: Int) {
         context.dataStore.edit { it[Keys.DAILY_GOAL_QUESTIONS] = goal }
+    }
+
+    suspend fun toggleAcsItem(itemId: String) {
+        context.dataStore.edit { prefs ->
+            val current = (prefs[Keys.CHECKED_ACS_IDS] ?: emptySet()).toMutableSet()
+            if (!current.add(itemId)) {
+                current.remove(itemId)
+            }
+            prefs[Keys.CHECKED_ACS_IDS] = current
+        }
+    }
+
+    suspend fun resetAcsChecklist() {
+        context.dataStore.edit { it[Keys.CHECKED_ACS_IDS] = emptySet() }
+    }
+
+    suspend fun restorePreferences(userPrefs: UserPreferences) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.THEME_MODE] = userPrefs.themeMode.name
+            prefs[Keys.STRICT_OFFLINE] = userPrefs.strictOfflineMode
+            prefs[Keys.IMMEDIATE_FEEDBACK] = userPrefs.immediateFeedbackDefault
+            prefs[Keys.TIMED_EXAM] = userPrefs.timedExamDefault
+            prefs[Keys.DEFAULT_EXAM_LENGTH] = userPrefs.defaultExamLength
+            prefs[Keys.DAILY_GOAL_QUESTIONS] = userPrefs.dailyGoalQuestions
+            prefs[Keys.CHECKED_ACS_IDS] = userPrefs.checkedAcsIds
+        }
     }
 }

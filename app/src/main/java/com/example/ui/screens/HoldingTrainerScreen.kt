@@ -97,15 +97,15 @@ private data class HoldScenario(
             val offset = (aircraftHeading - radial + 360) % 360
             return if (rightTurns) {
                 when {
-                    offset in 1..70 -> HoldEntryType.TEARDROP
-                    offset in 71..250 -> HoldEntryType.DIRECT
-                    else -> HoldEntryType.PARALLEL
+                    offset in 290..359 -> HoldEntryType.TEARDROP
+                    offset in 0..109 -> HoldEntryType.PARALLEL
+                    else -> HoldEntryType.DIRECT
                 }
             } else {
                 when {
-                    offset in 290..359 -> HoldEntryType.TEARDROP
-                    offset in 110..289 -> HoldEntryType.DIRECT
-                    else -> HoldEntryType.PARALLEL
+                    offset in 1..70 -> HoldEntryType.TEARDROP
+                    offset == 0 || offset in 251..359 -> HoldEntryType.PARALLEL
+                    else -> HoldEntryType.DIRECT
                 }
             }
         }
@@ -116,19 +116,19 @@ private data class HoldScenario(
         val inbStr = inboundCourse.toString().padStart(3, '0')
         val hdgStr = aircraftHeading.toString().padStart(3, '0')
         val teardropRange = if (rightTurns) {
-            "${norm3(radial)}–${norm3(radial + 70)}"
-        } else {
             "${norm3(radial - 70)}–${norm3(radial)}"
+        } else {
+            "${norm3(radial)}–${norm3(radial + 70)}"
         }
         val parallelRange = if (rightTurns) {
-            "${norm3(radial - 110)}–${norm3(radial)}"
-        } else {
             "${norm3(radial)}–${norm3(radial + 110)}"
+        } else {
+            "${norm3(radial - 110)}–${norm3(radial)}"
         }
         val directRange = if (rightTurns) {
-            "${norm3(radial + 70)}–${norm3(radial + 250)}"
-        } else {
             "${norm3(radial + 110)}–${norm3(radial + 290)}"
+        } else {
+            "${norm3(radial + 70)}–${norm3(radial + 250)}"
         }
         return "Hold on the $radialStr radial ($dir turns) → inbound $inbStr°. Heading sectors: Teardrop $teardropRange°, Parallel $parallelRange°, Direct $directRange°. Approaching on heading $hdgStr° falls in ${correctEntry.label}."
     }
@@ -404,15 +404,15 @@ private fun HoldingCanvas(
         if (showSectors) {
             val sectorArcs = if (scenario.rightTurns) {
                 listOf(
-                    Triple(scenario.radial.toFloat() + 90f, 70f, Color(HoldEntryType.TEARDROP.colorHex)),
-                    Triple(scenario.radial.toFloat() + 160f, 180f, Color(HoldEntryType.DIRECT.colorHex)),
-                    Triple(scenario.radial.toFloat() + 340f, 110f, Color(HoldEntryType.PARALLEL.colorHex)),
+                    Triple(scenario.radial.toFloat() + 20f, 70f, Color(HoldEntryType.TEARDROP.colorHex)),
+                    Triple(scenario.radial.toFloat() + 90f, 110f, Color(HoldEntryType.PARALLEL.colorHex)),
+                    Triple(scenario.radial.toFloat() + 200f, 180f, Color(HoldEntryType.DIRECT.colorHex)),
                 )
             } else {
                 listOf(
-                    Triple(scenario.radial.toFloat() + 20f, 70f, Color(HoldEntryType.TEARDROP.colorHex)),
-                    Triple(scenario.radial.toFloat() + 200f, 180f, Color(HoldEntryType.DIRECT.colorHex)),
-                    Triple(scenario.radial.toFloat() + 90f, 110f, Color(HoldEntryType.PARALLEL.colorHex)),
+                    Triple(scenario.radial.toFloat() + 90f, 70f, Color(HoldEntryType.TEARDROP.colorHex)),
+                    Triple(scenario.radial.toFloat() - 20f, 110f, Color(HoldEntryType.PARALLEL.colorHex)),
+                    Triple(scenario.radial.toFloat() + 160f, 180f, Color(HoldEntryType.DIRECT.colorHex)),
                 )
             }
             sectorArcs.forEach { (startDeg, sweepDeg, color) ->

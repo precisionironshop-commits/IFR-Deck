@@ -51,13 +51,15 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.R
 import com.example.ui.screens.BriefScreen
+import com.example.ui.screens.CheckrideChecklistScreen
+import com.example.ui.screens.ClearanceLabScreen
+import com.example.ui.screens.EmergencyLabScreen
 import com.example.ui.screens.FlashcardStudyScreen
 import com.example.ui.screens.FlashcardsHubScreen
 import com.example.ui.screens.HoldingTrainerScreen
 import com.example.ui.screens.IfrCalculatorScreen
 import com.example.ui.screens.OfflineScreen
 import com.example.ui.screens.OralPrepScreen
-import com.example.ui.screens.PlateQuizScreen
 import com.example.ui.screens.PlateViewerScreen
 import com.example.ui.screens.PlatesHubScreen
 import com.example.ui.screens.PracticeTestsScreen
@@ -76,7 +78,6 @@ private object Routes {
     const val PROGRESS = "progress"
     const val OFFLINE = "offline"
     const val PLATE_VIEWER = "plate_viewer"
-    const val PLATE_QUIZ = "plate_quiz"
     const val QUIZ_SESSION = "quiz_session"
     const val QUIZ_RESULT = "quiz_result"
     const val FLASHCARD_STUDY = "flashcard_study"
@@ -85,6 +86,9 @@ private object Routes {
     const val IFR_CALC = "ifr_calc"
     const val WEATHER_LAB = "weather_lab"
     const val ORAL_PREP = "oral_prep"
+    const val CHECKRIDE_CHECKLIST = "checkride_checklist"
+    const val CLEARANCE_LAB = "clearance_lab"
+    const val EMERGENCY_LAB = "emergency_lab"
     const val SEARCH = "search"
 }
 
@@ -114,7 +118,6 @@ fun IfrDeckApp(
     val activeQuiz by viewModel.activeQuiz.collectAsStateWithLifecycle()
     val activeDeck by viewModel.activeDeck.collectAsStateWithLifecycle()
     val selectedPlate by viewModel.selectedPlate.collectAsStateWithLifecycle()
-    val activePlateQuiz by viewModel.activePlateQuiz.collectAsStateWithLifecycle()
     val sessionDetail by viewModel.selectedSessionDetail.collectAsStateWithLifecycle()
     val selectedCardFilter by viewModel.selectedCardFilter.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
@@ -261,6 +264,9 @@ fun IfrDeckApp(
                                 onOpenCalculator = { navController.navigate(Routes.IFR_CALC) },
                                 onOpenWeatherLab = { navController.navigate(Routes.WEATHER_LAB) },
                                 onOpenOralPrep = { navController.navigate(Routes.ORAL_PREP) },
+                                onOpenCheckrideChecklist = { navController.navigate(Routes.CHECKRIDE_CHECKLIST) },
+                                onOpenClearanceLab = { navController.navigate(Routes.CLEARANCE_LAB) },
+                                onOpenEmergencyLab = { navController.navigate(Routes.EMERGENCY_LAB) },
                             )
                         }
 
@@ -338,6 +344,10 @@ fun IfrDeckApp(
                                 onSetTimedExamDefault = viewModel::setTimedExamDefault,
                                 onResetQuizHistory = viewModel::resetQuizHistory,
                                 onResetFlashcards = viewModel::resetFlashcardProgress,
+                                onExportBackupJson = viewModel::exportBackupJson,
+                                onParseBackupJson = viewModel::parseBackupJson,
+                                onApplyBackup = viewModel::applyBackup,
+                                onStatusMessage = viewModel::reportStatusMessage,
                                 onBack = { navController.popBackStack() },
                             )
                         }
@@ -349,10 +359,7 @@ fun IfrDeckApp(
                                     plate = plate,
                                     bestScorePercent = dashboard.plateProgress[plate.id]?.bestScorePercent,
                                     onMarkStudied = viewModel::markPlateStudied,
-                                    onStartQuiz = { p, blindMode ->
-                                        viewModel.startPlateQuiz(p, blindMode)
-                                        navController.navigate(Routes.PLATE_QUIZ)
-                                    },
+                                    onRecordTapFindScore = viewModel::recordPlateTapFindScore,
                                     onBack = { navController.popBackStack() },
                                 )
                             } else {
@@ -360,27 +367,21 @@ fun IfrDeckApp(
                             }
                         }
 
-                        composable(Routes.PLATE_QUIZ) {
-                            val plateQuiz = activePlateQuiz
-                            if (plateQuiz != null) {
-                                PlateQuizScreen(
-                                    quiz = plateQuiz,
-                                    onSelectAnswer = viewModel::selectPlateQuizAnswer,
-                                    onPrevious = viewModel::previousPlateQuestion,
-                                    onNext = viewModel::nextPlateQuestion,
-                                    onFinish = viewModel::finishPlateQuiz,
-                                    onBackToPlate = {
-                                        viewModel.closePlateQuiz()
-                                        navController.popBackStack()
-                                    },
-                                    onExitToHub = {
-                                        viewModel.closePlateQuiz()
-                                        navController.popBackStack(Routes.PLATES, inclusive = false)
-                                    },
-                                )
-                            } else {
-                                LaunchedEffect(Unit) { navController.popBackStack() }
-                            }
+                        composable(Routes.CHECKRIDE_CHECKLIST) {
+                            CheckrideChecklistScreen(
+                                checkedIds = dashboard.preferences.checkedAcsIds,
+                                onToggleItem = viewModel::toggleAcsChecklistItem,
+                                onResetChecklist = viewModel::resetAcsChecklist,
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+
+                        composable(Routes.CLEARANCE_LAB) {
+                            ClearanceLabScreen(onBack = { navController.popBackStack() })
+                        }
+
+                        composable(Routes.EMERGENCY_LAB) {
+                            EmergencyLabScreen(onBack = { navController.popBackStack() })
                         }
 
                         composable(Routes.QUIZ_SESSION) {

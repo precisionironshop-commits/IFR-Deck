@@ -1,5 +1,7 @@
 package com.example.data.repository
 
+import com.example.data.backup.BackupSerializer
+import com.example.data.backup.IfrBackupPayload
 import com.example.data.local.FlashcardDao
 import com.example.data.local.FlashcardEntity
 import com.example.data.local.PlateProgressDao
@@ -13,6 +15,7 @@ import com.example.data.local.StudyActivityDao
 import com.example.data.local.StudyActivityEntity
 import com.example.data.local.StudyPackDao
 import com.example.data.local.StudyPackEntity
+import com.example.data.preferences.UserPreferences
 import com.example.data.seed.IfrCategory
 import kotlinx.coroutines.flow.Flow
 import java.text.SimpleDateFormat
@@ -279,6 +282,89 @@ class IfrRepository(
     suspend fun resetCategoryProgress(category: IfrCategory) {
         questionDao.resetCategoryStats(category.id)
         flashcardDao.resetCategoryProgress(category.id)
+    }
+
+    suspend fun exportBackupJson(preferences: UserPreferences): String {
+        val questions = questionDao.getAllSnapshot()
+        val flashcards = flashcardDao.getAllSnapshot()
+        val sessions = quizSessionDao.getAllSessionsSnapshot().map { session ->
+            session to quizSessionDao.getAnswersForSession(session.id)
+        }
+        val activity = studyActivityDao.getAllSnapshot()
+        val plates = plateProgressDao.getAllSnapshot()
+        return BackupSerializer.encode(
+            preferences = preferences,
+            questions = questions,
+            flashcards = flashcards,
+            sessionsWithAnswers = sessions,
+            studyActivity = activity,
+            plateProgress = plates,
+        )
+    }
+
+    suspend fun restoreBackupPayload(payload: IfrBackupPayload) {
+        questionDao.clearAllUserState()
+        payload.questionStats.forEach { q ->
+            questionDao.restoreStats(
+                id = q.id,
+                isBookmarked = q.isBookmarked,
+                timesSeen = q.timesSeen,
+                timesCorrect = q.timesCorrect,
+                lastAnsweredCorrect = q.lastAnsweredCorrect,
+                lastAnsweredAt = q.lastAnsweredAt,
+                userNote = q.userNote,
+            )
+        }
+
+        flashcardDao.clearAllUserState()
+        payload.flashcardStats.forEach { c ->
+            flashcardDao.restoreStats(
+                id = c.id,
+                isBookmarked = c.isBookmarked,
+                repetitions = c.repetitions,
+                intervalDays = c.intervalDays,
+                easeFactor = c.easeFactor,
+                dueAtMillis = c.dueAtMillis,
+                lastReviewedAt = c.lastReviewedAt,
+                lastRating = c.lastRating,
+                userNote = c.userNote,
+            )
+        }
+
+        quizSessionDao.clearAllSessions()
+        payload.quizSessions.forEach { s ->
+            val sessionId = quizSessionDao.insertSession(
+                QuizSessionEntity(
+                    mode = s.mode,
+                    title = s.title,
+                    categoryFilter = s.categoryFilter,
+                    totalQuestions = s.totalQuestions,
+                    correctCount = s.correctCount,
+                    durationSeconds = s.durationSeconds,
+                    completedAt = s.completedAt,
+                    isTimed = s.isTimed,
+                ),
+            )
+            if (s.answers.isNotEmpty()) {
+                quizSessionDao.insertAnswers(
+                    s.answers.map { a ->
+                        QuizAnswerEntity(
+                            sessionId = sessionId,
+                            questionId = a.questionId,
+                            selectedIndex = a.selectedIndex,
+                            isCorrect = a.isCorrect,
+                            isFlagged = a.isFlagged,
+                        )
+                    },
+                )
+            }
+        }
+
+        studyActivityDao.clearAll()
+        payload.studyActivity.forEach { studyActivityDao.upsert(it) }
+
+        plateProgressDao.clearAll()
+        payload.plateProgress.forEach { plateProgressDao.upsert(it) }
     }
 
     private suspend fun recordActivity(questionsDelta: Int, cardsDelta: Int, secondsDelta: Int) {
