@@ -28,7 +28,7 @@ object AcsCodes {
         AcsAreaInfo("IR.VI.D", "Circling Approach"),
         AcsAreaInfo("IR.VI.E", "Landing from an Approach"),
         AcsAreaInfo("IR.VII.A", "Loss of Communications"),
-        AcsAreaInfo("IR.VII.C", "Loss of Primary Instruments"),
+        AcsAreaInfo("IR.VII.D", "Loss of Primary Instruments"),
     )
 
     private val areaTitleMap: Map<String, String> = areas.associate { it.prefix to it.areaTitle }
@@ -64,7 +64,7 @@ object AcsCodes {
         "ins_02" to "IR.II.B.K1",
         "ins_03" to "IR.IV.A.K1",
         "ins_04" to "IR.IV.A.K1",
-        "ins_05" to "IR.VII.C.K1",
+        "ins_05" to "IR.VII.D.K1",
         "ins_06" to "IR.II.B.K1",
         "ins_07" to "IR.II.B.K1",
         "ins_08" to "IR.IV.A.K1",

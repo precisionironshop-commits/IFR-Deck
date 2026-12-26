@@ -11,7 +11,7 @@ object FlashcardBankSeed {
             front = "IFR Currency Requirements (6 calendar months)",
             back = "6 instrument approaches, Holding procedures & tasks, and Intercepting & Tracking courses using electronic navigation systems.",
             codeBadge = "6-HITS",
-            memoryHook = "14 CFR §61.57(c) — Months 7–12 grace period needs a safety pilot, CFII, or examiner (VMC/ATD); after 6 months lapsed requires an IPC.",
+            memoryHook = "14 CFR §61.57(c) — Months 7–12 grace period: safety pilot/CFII/examiner (VMC), or approved FFS/FTD/ATD (no instructor req.); >6 mo lapsed requires IPC.",
         ),
         FlashcardEntity(
             id = "fc_reg_2",
@@ -65,7 +65,7 @@ object FlashcardBankSeed {
             id = "fc_reg_8",
             category = IfrCategory.REGULATIONS.id,
             front = "Mandatory IFR Inspection Intervals",
-            back = "Annual: 12 mo | VOR: 30 days | 100-hr (for hire) | Altimeter/Static/Transponder: 24 mo | ELT: 12 mo.",
+            back = "Annual: 12 mo | VOR: 30 days | 100-hr (for hire) | Altimeter/Static/Transponder: 24 mo | ELT: 12 mo (or 1 hr use / 50% battery).",
             codeBadge = "AV1ATE",
             memoryHook = "Add 90-day takeoff/landing currency and 6-HITS for pilot currency.",
         ),
@@ -152,10 +152,10 @@ object FlashcardBankSeed {
         FlashcardEntity(
             id = "fc_wx_2",
             category = IfrCategory.WEATHER.id,
-            front = "AIRMET Categories: S, T, and Z",
+            front = "G-AIRMET / AIRMET Categories: S, T, and Z",
             back = "• Sierra: IFR ceilings/vis & mountain obscuration\n• Tango: Turbulence, sustained winds ≥30 kt, LLWS\n• Zulu: Icing & freezing levels.",
             codeBadge = "S / T / Z",
-            memoryHook = "Issued every 6 hours, valid for 6 hours.",
+            memoryHook = "CONUS: G-AIRMETs issued every 6 hr (03/09/15/21Z; 3-hr snapshots to 12 hr). Text AIRMETs (6 hr) retired over CONUS Jan 2025; active in AK/HI only.",
         ),
         FlashcardEntity(
             id = "fc_wx_3",

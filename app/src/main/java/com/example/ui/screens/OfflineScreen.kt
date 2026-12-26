@@ -667,7 +667,7 @@ fun OfflineScreen(
 
             item {
                 Text(
-                    text = "Content references FAA Instrument Flying Handbook (FAA-H-8083-15B), AIM, PHAK, AC 00-6B/45H, and 14 CFR Parts 61 & 91 for ground school review. Always consult official current FAA publications for flight.",
+                    text = "Content references FAA Instrument Flying Handbook (FAA-H-8083-15B), Aviation Weather Handbook (FAA-H-8083-28A), AIM, PHAK (FAA-H-8083-25C), and 14 CFR Parts 61 & 91 for ground school review. Always consult official current FAA publications for flight. Archived FAA d-TPP cycle 2612 charts are for training only — never use for navigation. Not affiliated with or endorsed by the FAA.",
                     style = MaterialTheme.typography.bodySmall,
                     color = cs.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),

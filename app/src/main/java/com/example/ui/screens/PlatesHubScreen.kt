@@ -96,7 +96,7 @@ fun PlatesHubScreen(
                         color = cs.onBackground,
                     )
                     Text(
-                        text = "Official FAA d-TPP 2612 study charts · Not for navigation",
+                        text = "Archived FAA d-TPP 2612 study charts · Training only · Not for navigation",
                         style = MaterialTheme.typography.bodySmall,
                         color = cs.onSurfaceVariant,
                     )

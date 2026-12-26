@@ -89,7 +89,7 @@ object QuestionBankOpsSeed {
         QuestionEntity(
             id = "nav_07",
             category = IfrCategory.NAVIGATION.id,
-            prompt = "When flying outbound on the holding side of a standard holding pattern below 14,000 feet MSL, what is the goal inbound leg time?",
+            prompt = "When flying outbound on the holding side of a standard holding pattern at or below 14,000 feet MSL, what is the goal inbound leg time?",
             optionA = "30 seconds",
             optionB = "1 minute",
             optionC = "1.5 minutes",

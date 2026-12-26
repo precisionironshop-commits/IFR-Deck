@@ -12,4 +12,7 @@
     <string name="hero_kicker">INSTRUMENT GROUND SCHOOL</string>
     <string name="hero_title">Ready for IMC</string>
     <string name="hero_subtitle">Practice FAA-style questions, spaced-repetition flashcards, and avionics diagrams offline.</string>
+    <string name="disclaimer_dialog_title">Training Use Only</string>
+    <string name="disclaimer_dialog_body">IFR Deck is a ground-school study aid only — never use it for navigation, flight planning, or in-flight decision-making.\n\nBundled procedure charts are archived FAA d-TPP Cycle 2612 plates. Real charts change every 28 days, so always verify current 14 CFRs, AIM, NOTAMs, and official FAA publications before flight.\n\nIFR Deck is not affiliated with or endorsed by the FAA.</string>
+    <string name="disclaimer_dialog_accept">I Understand</string>
 </resources>

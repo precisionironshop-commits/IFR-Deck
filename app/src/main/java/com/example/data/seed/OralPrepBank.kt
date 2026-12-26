@@ -63,7 +63,7 @@ object OralPrepBank {
                 ),
                 OralQuestion(
                     prompt = "3. You arrive at the clearance limit (which IS an IAF) 20 minutes early. When do you begin descent?",
-                    modelAnswer = "Hold until the EFC (Expect Further Clearance) time if received. If no EFC was received, descend as close as possible to your ETA (as filed or amended with ATC). If the clearance limit is NOT an IAF, depart it at the EFC (or ETA if no EFC) and proceed to an IAF to begin the approach.",
+                    modelAnswer = "Hold until the EFC (Expect Further Clearance) time if received. If no EFC was received, descend as close as possible to your ETA (as filed or amended with ATC). If the clearance limit is NOT an IAF, depart it at the EFC (or upon arrival if no EFC) and proceed to an IAF to begin the approach.",
                     referenceTag = "14 CFR §91.185(c)(3)",
                     followUpTrap = "Trap: If you encounter VMC at any point during lost comms, continue under VFR and land as soon as practicable (then notify ATC!).",
                 ),
@@ -131,13 +131,13 @@ object OralPrepBank {
                     prompt = "1. What is your inbound course, turn direction, and recommended entry?",
                     modelAnswer = "Holding on the 310 radial puts the inbound course at 130° TO the VOR with LEFT turns. By AIM 5-3-8 heading sectors for left turns: Teardrop is 310°–020° (70°), Parallel is 200°–310° (110°), and Direct is 020°–200° (180°). Heading 090° places you cleanly in the Direct sector — cross the fix and turn left to 310° outbound.",
                     referenceTag = "AIM 5-3-8",
-                    followUpTrap = "Trap: Speed limit below 6,000 ft MSL is 200 KIAS; 6,001–14,000 ft is 230 KIAS; above 14,000 ft is 265 KIAS (civilian).",
+                    followUpTrap = "Trap: Speed limit at or below 6,000 ft MSL is 200 KIAS; 6,001–14,000 ft is 230 KIAS; above 14,000 ft is 265 KIAS (civilian).",
                 ),
                 OralQuestion(
                     prompt = "2. As you enter the hold, what is your mandatory non-radar radio report?",
                     modelAnswer = "Report the time and altitude upon reaching the holding fix (e.g., 'XYZ at 1814, 6,000 feet, entering hold'). Also report when leaving the holding fix!",
                     referenceTag = "AIM 5-3-3(a)",
-                    followUpTrap = "Trap: Use the MARVELOUS VFR C500 mnemonic for mandatory reports (Missed approach, Airspeed change >10 kt or 5% [whichever is greater], Reaching holding fix, VFR-on-top alt change, ETA change >2 min domestic non-radar / ≥3 min NAT, Leaving holding fix, Outer marker/FAF inbound non-radar, Unforecast weather, Safety of flight, Vacating altitude, Final approach fix, Radio/nav failure, Compulsory reporting points, unable 500 fpm climb/descent [radar & non-radar]).",
+                    followUpTrap = "Trap: Use the MARVELOUS VFR C500 mnemonic for mandatory reports (Missed approach, Airspeed change >10 kt or 5% [whichever is greater], Reaching holding fix, VFR-on-top alt change, ETA change >2 min domestic non-radar / ≥3 min NAT, Leaving holding fix, Outer marker/FAF inbound non-radar, Unforecast weather, Safety of flight, Vacating altitude, Final approach fix [non-radar, if no OM], Radio/nav failure, Compulsory reporting points, unable 500 fpm climb/descent [radar & non-radar]).",
                 ),
                 OralQuestion(
                     prompt = "3. How long are your outbound legs at 5,000 ft MSL?",
@@ -150,7 +150,7 @@ object OralPrepBank {
         OralScenario(
             id = "oral_systems_icing",
             title = "Inflight Icing & Partial Panel Emergencies",
-            acsFocus = "IR.II.A · IR.IV.B · IR.VII.C",
+            acsFocus = "IR.II.A · IR.IV.B · IR.VII.D",
             briefing = "At 7,000 ft in stratiform clouds, OAT is -3°C. Your pitot tube and static port become iced over despite pitot heat being ON (circuit breaker popped). Moments later, your vacuum pump shears.",
             questions = listOf(
                 OralQuestion(

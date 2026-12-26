@@ -98,7 +98,7 @@ abstract class IfrDatabase : RoomDatabase() {
             )
         }
         studyPackDao().insertAllIgnore(packs)
-        studyPackDao().updateAllVersionTags("v2026.8")
+        studyPackDao().updateAllVersionTags("v2026.13")
     }
 
     companion object {

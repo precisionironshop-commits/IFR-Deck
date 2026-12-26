@@ -309,6 +309,11 @@ fun VorSimulatorScreen(
                                 backgroundColor = cs.primaryContainer,
                                 contentColor = cs.onPrimaryContainer,
                             )
+                            Text(
+                                text = "Visual scale widened to ±12° full-scale for slider control (real LOC ≈ ±2.5° full-scale, 0.5°/dot).",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onSurfaceVariant,
+                            )
                         }
 
                         Text("Aircraft Radial FROM Station: ${aircraftRadial.toString().padStart(3, '0')}°", style = MaterialTheme.typography.titleSmall, color = cs.onSurface)

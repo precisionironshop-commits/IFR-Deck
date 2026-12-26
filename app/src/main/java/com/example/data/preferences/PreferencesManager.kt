@@ -38,6 +38,7 @@ data class UserPreferences(
     val defaultExamLength: Int = 20,
     val dailyGoalQuestions: Int = 20,
     val checkedAcsIds: Set<String> = emptySet(),
+    val disclaimerAccepted: Boolean = false,
 )
 
 class PreferencesManager(private val context: Context) {
@@ -51,6 +52,7 @@ class PreferencesManager(private val context: Context) {
         val DEFAULT_EXAM_LENGTH = intPreferencesKey("default_exam_length")
         val DAILY_GOAL_QUESTIONS = intPreferencesKey("daily_goal_questions")
         val CHECKED_ACS_IDS = stringSetPreferencesKey("checked_acs_ids")
+        val DISCLAIMER_ACCEPTED = booleanPreferencesKey("disclaimer_accepted")
     }
 
     val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
@@ -67,6 +69,7 @@ class PreferencesManager(private val context: Context) {
             defaultExamLength = prefs[Keys.DEFAULT_EXAM_LENGTH] ?: 20,
             dailyGoalQuestions = prefs[Keys.DAILY_GOAL_QUESTIONS] ?: 20,
             checkedAcsIds = prefs[Keys.CHECKED_ACS_IDS] ?: emptySet(),
+            disclaimerAccepted = prefs[Keys.DISCLAIMER_ACCEPTED] ?: false,
         )
     }
 
@@ -112,6 +115,10 @@ class PreferencesManager(private val context: Context) {
         context.dataStore.edit { it[Keys.CHECKED_ACS_IDS] = emptySet() }
     }
 
+    suspend fun setDisclaimerAccepted(accepted: Boolean) {
+        context.dataStore.edit { it[Keys.DISCLAIMER_ACCEPTED] = accepted }
+    }
+
     suspend fun restorePreferences(userPrefs: UserPreferences) {
         context.dataStore.edit { prefs ->
             prefs[Keys.THEME_MODE] = userPrefs.themeMode.name
@@ -122,6 +129,9 @@ class PreferencesManager(private val context: Context) {
             prefs[Keys.DEFAULT_EXAM_LENGTH] = userPrefs.defaultExamLength
             prefs[Keys.DAILY_GOAL_QUESTIONS] = userPrefs.dailyGoalQuestions
             prefs[Keys.CHECKED_ACS_IDS] = userPrefs.checkedAcsIds
+            if (userPrefs.disclaimerAccepted) {
+                prefs[Keys.DISCLAIMER_ACCEPTED] = true
+            }
         }
     }
 }

@@ -104,7 +104,7 @@ object WeatherLabBank {
             airportCode = "K42B",
             approachType = "None (VFR-only destination)",
             metar = "K42B 121456Z 31006KT 10SM SCT045 12/05 A3012",
-            taf = "TAF (Area Forecast / GFA): 31008KT P6SM SCT040 BKN060\n  ETA 121630Z",
+            taf = "GFA / Forecast Summary: 31008KT P6SM SCT040 BKN060\n  ETA 121630Z",
             etaLine = "ETA: 121630Z",
             prompt = "If you pick an airport with NO published instrument approach as your alternate, what weather must be forecast at ETA?",
             options = listOf(
@@ -135,7 +135,7 @@ object WeatherLabBank {
             ),
             correctIndex = 1,
             explanation = "R35L/1800V2400FT reports Runway Visual Range on Runway 35 Left varying between 1,800 ft and 2,400 ft. Note VV001 is vertical visibility (indefinite ceiling) of 100 ft AGL with freezing fog (FZFG).",
-            referenceTag = "AIM 7-1-27 / AC 00-45H",
+            referenceTag = "AIM 7-1-29 / 7-1-30 / 8083-28A Ch. 24",
             ruleBadge = "RVR",
         ),
         WeatherScenario(
@@ -155,7 +155,7 @@ object WeatherLabBank {
             ),
             correctIndex = 1,
             explanation = "+TSRA with BKN015CB, PK WND 23034/2141 (34 kt gust at 2141Z), and LTG DSNT W indicate severe convective cells capable of microbursts, hail, and extreme turbulence. Hold or divert to avoid the cell by at least 20 NM if severe.",
-            referenceTag = "AC 00-45H / AIM 7-1-28",
+            referenceTag = "AIM 7-1-27 / 8083-28A Ch. 22",
             ruleBadge = "CONVECTIVE",
         ),
         WeatherScenario(
@@ -175,7 +175,7 @@ object WeatherLabBank {
             ),
             correctIndex = 1,
             explanation = "WS020/23045KT reports low-level wind shear at 2,000 ft AGL (020 × 100 ft) with winds from 230° true at 45 kt — a massive change from the surface 140° at 10 kt. Expect sharp airspeed/glideslope excursions and possible airframe icing if near freezing.",
-            referenceTag = "AIM 7-1-30 / AC 00-45H",
+            referenceTag = "AIM 7-1-30 / 8083-28A Ch. 27",
             ruleBadge = "LLWS",
         ),
     )

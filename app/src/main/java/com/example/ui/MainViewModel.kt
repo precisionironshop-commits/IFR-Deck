@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -84,6 +85,14 @@ class MainViewModel(
     val selectedSessionDetail: StateFlow<SessionDetail?> = _selectedSessionDetail
     val selectedCardFilter: StateFlow<FlashcardFilter> = _selectedCardFilter
     val statusMessage: StateFlow<VerificationBanner?> = _statusMessage
+
+    val disclaimerAccepted: StateFlow<Boolean?> = preferencesManager.preferencesFlow
+        .map<UserPreferences, Boolean?> { it.disclaimerAccepted }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null,
+        )
 
     private fun buildDashboard(
         raw: RawDbSnapshot,
@@ -627,6 +636,12 @@ class MainViewModel(
         viewModelScope.launch {
             preferencesManager.setStrictOfflineMode(enabled)
             showStatus(if (enabled) "Strict offline mode enabled" else "Standard offline cache mode enabled")
+        }
+    }
+
+    fun acceptDisclaimer() {
+        viewModelScope.launch {
+            preferencesManager.setDisclaimerAccepted(true)
         }
     }
 

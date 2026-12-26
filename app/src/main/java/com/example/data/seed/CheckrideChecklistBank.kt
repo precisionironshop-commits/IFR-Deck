@@ -48,7 +48,7 @@ object CheckrideChecklistBank {
             area = "I · Preflight Prep",
             acsRef = "IR.I.B",
             title = "Weather products & icing hazards",
-            detail = "Decode METAR/TAF, PIREPs, AIRMET/SIGMET, Prog charts, icing types (rime/clear/mixed), freezing level.",
+            detail = "Decode METAR/TAF, PIREPs, G-AIRMET/SIGMET (AK/HI text AIRMET), Prog charts, icing types (rime/clear/mixed), freezing level.",
         ),
         CheckrideChecklistItem(
             id = "acs_i_c1",
@@ -157,7 +157,7 @@ object CheckrideChecklistBank {
             id = "acs_vi_b1",
             area = "VI · Approaches",
             acsRef = "IR.VI.B",
-            title = "Precision approach (ILS / LPV)",
+            title = "Precision (ILS) & APV w/ DA (LPV)",
             detail = "Brief glideslope intercept altitude & DA, maintain within ¾-scale localizer & glideslope, go missed cleanly at DA.",
         ),
         CheckrideChecklistItem(
@@ -192,7 +192,7 @@ object CheckrideChecklistBank {
         CheckrideChecklistItem(
             id = "acs_vii_c1",
             area = "VII · Emergency Ops",
-            acsRef = "IR.VII.C",
+            acsRef = "IR.VII.D",
             title = "Partial-panel approach & timed turns",
             detail = "Use mag compass/turn coordinator + airspeed/VSI/altimeter; 3°/sec standard rate turns; no-gyro vectors if available.",
         ),
@@ -303,7 +303,7 @@ object CheckrideChecklistBank {
                 "R Reaching holding fix · V VFR-on-top altitude change",
                 "E ETA change >2 min (≥3 min NAT non-radar) · L Leaving hold",
                 "O Outer marker / FAF inbound (non-radar) · U Unforecast wx",
-                "S Safety of flight · V Vacating altitude · F Final (non-radar)",
+                "S Safety of flight · V Vacating altitude · F Final approach fix (non-radar, if no OM)",
                 "R Radio/nav failure · C Compulsory pts · 500 Unable 500 fpm (all IFR)",
             ),
         ),

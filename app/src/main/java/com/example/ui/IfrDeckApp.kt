@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Assignment
@@ -22,6 +25,9 @@ import androidx.compose.material.icons.rounded.Assignment
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -43,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -121,6 +128,7 @@ fun IfrDeckApp(
     val sessionDetail by viewModel.selectedSessionDetail.collectAsStateWithLifecycle()
     val selectedCardFilter by viewModel.selectedCardFilter.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
+    val disclaimerAccepted by viewModel.disclaimerAccepted.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -492,5 +500,48 @@ fun IfrDeckApp(
                 }
             }
         }
+    }
+
+    if (disclaimerAccepted == false) {
+        AlertDialog(
+            onDismissRequest = {},
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+            ),
+            containerColor = cs.surfaceContainerHigh,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.WarningAmber,
+                    contentDescription = stringResource(R.string.disclaimer_dialog_title),
+                    tint = cs.primary,
+                )
+            },
+            title = {
+                Text(
+                    text = stringResource(R.string.disclaimer_dialog_title),
+                    color = cs.onSurface,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.disclaimer_dialog_body),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = viewModel::acceptDisclaimer,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("disclaimer_accept_button"),
+                ) {
+                    Text(text = stringResource(R.string.disclaimer_dialog_accept))
+                }
+            },
+            modifier = Modifier.testTag("disclaimer_dialog"),
+        )
     }
 }
