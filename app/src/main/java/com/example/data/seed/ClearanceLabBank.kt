@@ -185,7 +185,7 @@ object ClearanceLabBank {
                     placeholder = "Departure freq",
                     expected = "120.35",
                     matchTokens = listOf(listOf("12035", "120.35")),
-                    note = "Exact three-decimal frequency.",
+                    note = "Exact two-decimal frequency.",
                 ),
                 ClearanceField(
                     key = "T",

@@ -12,6 +12,7 @@ import com.example.data.seed.FlashcardBankSeed
 import com.example.data.seed.IfrCategory
 import com.example.data.seed.QuestionBankAdvCoreSeed
 import com.example.data.seed.QuestionBankAdvOpsSeed
+import com.example.data.seed.QuestionBankBonusSeed
 import com.example.data.seed.QuestionBankCoreSeed
 import com.example.data.seed.QuestionBankExamCoreSeed
 import com.example.data.seed.QuestionBankExamOpsSeed
@@ -48,7 +49,8 @@ abstract class IfrDatabase : RoomDatabase() {
                 QuestionBankAdvCoreSeed.build() +
                 QuestionBankAdvOpsSeed.build() +
                 QuestionBankExamCoreSeed.build() +
-                QuestionBankExamOpsSeed.build()
+                QuestionBankExamOpsSeed.build() +
+                QuestionBankBonusSeed.build()
             ).map { q ->
             q.copy(acsCode = AcsCodes.forQuestion(q.id, q.acsCode))
         }
@@ -98,7 +100,7 @@ abstract class IfrDatabase : RoomDatabase() {
             )
         }
         studyPackDao().insertAllIgnore(packs)
-        studyPackDao().updateAllVersionTags("v2026.13")
+        studyPackDao().updateAllVersionTags("v2026.15")
     }
 
     companion object {

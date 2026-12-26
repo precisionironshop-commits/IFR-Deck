@@ -52,6 +52,7 @@ import com.example.ui.theme.MonoMetricLarge
 import com.example.ui.theme.MonoMetricMedium
 import kotlinx.coroutines.delay
 import java.util.Locale
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.tan
 
@@ -254,18 +255,18 @@ private fun ColdTempTab() {
     var heightAboveAirportFt by remember { mutableIntStateOf(1000) }
     var publishedAltFt by remember { mutableIntStateOf(2000) }
 
-    // ICAO / AIM 7-3-1 Table values at 1,000 ft HAA:
-    // 0°C -> 60 ft, -10°C -> 100 ft, -20°C -> 140 ft, -30°C -> 190 ft, -40°C -> 230 ft
+    // ICAO / AIM Table 7-3-1 values at 1,000 ft HAA:
+    // 0°C -> 60 ft, -10°C -> 100 ft, -20°C -> 140 ft, -30°C -> 190 ft, -40°C -> 240 ft
     val addPer1000 = when {
         tempC >= 0 -> ((15 - tempC).coerceAtLeast(0)) * 4.0
         tempC >= -10 -> 60.0 + (-tempC / 10.0) * 40.0
         tempC >= -20 -> 100.0 + ((-tempC - 10) / 10.0) * 40.0
         tempC >= -30 -> 140.0 + ((-tempC - 20) / 10.0) * 50.0
-        else -> 190.0 + ((-tempC - 30) / 10.0) * 40.0
+        else -> 190.0 + ((-tempC - 30) / 10.0) * 50.0
     }
     val rawCorrection = addPer1000 * (heightAboveAirportFt / 1000.0)
     // Round up to nearest 10 ft for conservative cockpit buffer
-    val correctionFt = (((rawCorrection + 9.0) / 10.0).toInt() * 10).coerceAtLeast(0)
+    val correctionFt = (ceil(rawCorrection / 10.0).toInt() * 10).coerceAtLeast(0)
     val correctedAltFt = publishedAltFt + correctionFt
 
     Card(

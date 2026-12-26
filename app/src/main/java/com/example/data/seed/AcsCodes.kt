@@ -16,6 +16,7 @@ object AcsCodes {
         AcsAreaInfo("IR.I.C", "Cross-Country Flight Planning"),
         AcsAreaInfo("IR.II.A", "Aircraft Systems (IFR)"),
         AcsAreaInfo("IR.II.B", "Flight Instruments & Nav"),
+        AcsAreaInfo("IR.II.C", "Instrument Flight Deck Check"),
         AcsAreaInfo("IR.III.A", "ATC Clearances"),
         AcsAreaInfo("IR.III.B", "Holding Procedures"),
         AcsAreaInfo("IR.IV.A", "Basic Instrument Flight"),
@@ -29,6 +30,7 @@ object AcsCodes {
         AcsAreaInfo("IR.VI.E", "Landing from an Approach"),
         AcsAreaInfo("IR.VII.A", "Loss of Communications"),
         AcsAreaInfo("IR.VII.D", "Loss of Primary Instruments"),
+        AcsAreaInfo("IR.VIII.A", "Postflight Procedures"),
     )
 
     private val areaTitleMap: Map<String, String> = areas.associate { it.prefix to it.areaTitle }
